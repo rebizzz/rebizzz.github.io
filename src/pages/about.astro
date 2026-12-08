@@ -10,18 +10,14 @@ import Calendar from '../components/widget/Calendar.svelte';
 
 <Layout pathname="/about" title="About">
   <Banner client:load compact title="About" subtitle="The human behind the blog" />
-  <div class="grid three-col">
-    <aside class="sidebar">
-      <Profile />
-      <SiteStats />
-    </aside>
+  <div class="grid">
     <main>
       <article class="post-body about-page">
 
         <!-- Intro -->
         <section class="about-intro">
           <div class="about-intro-text">
-            <h1 class="about-name">Hey, I'm Rebiz <span class="wave">👋</span></h1>
+            <h1 class="about-name">Hey, I'm Rebiz</h1>
             <p class="about-tagline">
               I write about things I love — anime, music, code, and the slow pleasure of paying attention to small things.
             </p>
@@ -38,7 +34,7 @@ import Calendar from '../components/widget/Calendar.svelte';
           </div>
           <div class="about-intro-art">
             <div class="art-card">
-              <span class="art-glyph">✦</span>
+              <span class="art-glyph">///</span>
               <div class="art-lines">
                 <div class="art-line art-line-1"></div>
                 <div class="art-line art-line-2"></div>
@@ -56,28 +52,28 @@ import Calendar from '../components/widget/Calendar.svelte';
           <div class="interest-grid">
             <div class="interest-card">
               <div class="interest-icon">
-                <iconify-icon icon="material-symbols:movie-outline" width="22"></iconify-icon>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><rect x="2" y="4" width="20" height="16"/><path d="M7 4v16M17 4v16M2 12h20"/></svg>
               </div>
               <div class="interest-label">Anime</div>
               <div class="interest-desc">Fantasy, slice-of-life, anything with good world-building. Current obsession: merchant economics in Spice and Wolf.</div>
             </div>
             <div class="interest-card">
               <div class="interest-icon">
-                <iconify-icon icon="material-symbols:music-note-outline" width="22"></iconify-icon>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
               </div>
               <div class="interest-label">Music</div>
               <div class="interest-desc">J-pop, jazz, folk. Aimer and Bill Evans can coexist on the same playlist and I will die on this hill.</div>
             </div>
             <div class="interest-card">
               <div class="interest-icon">
-                <iconify-icon icon="material-symbols:edit-outline" width="22"></iconify-icon>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
               </div>
               <div class="interest-label">Writing</div>
               <div class="interest-desc">Essays, notes, half-formed thoughts. Writing is how I figure out what I actually think about something.</div>
             </div>
             <div class="interest-card">
               <div class="interest-icon">
-                <iconify-icon icon="material-symbols:code-outline" width="22"></iconify-icon>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
               </div>
               <div class="interest-label">Building things</div>
               <div class="interest-desc">Web stuff mostly. Occasionally I build a tool with more CSS variables than makes sense.</div>
@@ -91,32 +87,31 @@ import Calendar from '../components/widget/Calendar.svelte';
         <section class="about-site">
           <h2 class="about-section-title">About this site</h2>
           <p>
-            Built with <strong>Astro</strong> and the <strong>Mizuki design system</strong> —
-            a hue-driven CSS variable system where the entire site retints from a single
-            <code>--hue</code> value. Try the palette button in the navbar.
+            Built with <strong>Astro</strong> and <strong>Svelte 5</strong> — warm editorial typography,
+            clean CSS Grid layouts, and zero unnecessary client-side bloat.
           </p>
           <div class="tech-stack">
             <div class="tech-pill">
-              <iconify-icon icon="devicon:astro" width="16"></iconify-icon>
+              <span class="tech-tag">01</span>
               Astro 5
             </div>
             <div class="tech-pill">
-              <iconify-icon icon="devicon:svelte" width="16"></iconify-icon>
+              <span class="tech-tag">02</span>
               Svelte 5
             </div>
             <div class="tech-pill">
-              <iconify-icon icon="material-symbols:palette-outline" width="16"></iconify-icon>
-              OKLCH color
+              <span class="tech-tag">03</span>
+              CSS Grid
             </div>
             <div class="tech-pill">
-              <iconify-icon icon="material-symbols:self-improvement-outline" width="16"></iconify-icon>
-              No frameworks
+              <span class="tech-tag">04</span>
+              Zero bloat
             </div>
           </div>
           <div class="admon tip">
-            <iconify-icon icon="material-symbols:lightbulb-outline"></iconify-icon>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
             <span class="label">Tip</span>
-            Use the 🎨 palette button in the navbar to pick any accent hue — the whole site follows.
+            Use Ctrl+K / Cmd+K or the search bar in the navbar to jump to any post, tag, or dossier.
           </div>
         </section>
 
@@ -134,7 +129,9 @@ import Calendar from '../components/widget/Calendar.svelte';
       </article>
     </main>
 
-    <aside class="sidebar-right">
+    <aside class="sidebar">
+      <Profile />
+      <SiteStats />
       <LastFm client:load />
       <Discord client:load />
       <Calendar client:load />
@@ -172,40 +169,37 @@ import Calendar from '../components/widget/Calendar.svelte';
 
   /* Decorative art card */
   .art-card {
-    width: 120px; height: 160px; border-radius: var(--radius-large);
-    background: linear-gradient(135deg, var(--primary-soft), oklch(0.90 0.06 calc(var(--hue) + 30)));
+    width: 120px; height: 160px; border-radius: var(--radius-large, 8px);
+    background: var(--primary-soft);
     position: relative; overflow: hidden;
     display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 8px 24px oklch(0.65 0.14 var(--hue) / 0.18);
-    border: 1px solid oklch(0.88 0.06 var(--hue));
+    border: 1px solid var(--border);
   }
   .art-glyph {
-    font-size: 48px; color: var(--primary); opacity: 0.5;
-    animation: art-pulse 3s ease-in-out infinite;
+    font-size: 36px; font-family: var(--font-mono); color: var(--primary); opacity: 0.7;
   }
-  @keyframes art-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1) rotate(10deg); } }
   .art-lines { position: absolute; inset: 0; pointer-events: none; }
   .art-line {
     position: absolute; left: 0; right: 0; height: 1px;
-    background: linear-gradient(to right, transparent, var(--primary), transparent);
-    opacity: 0.25;
+    background: var(--border);
   }
-  .art-line-1 { top: 25%; } .art-line-2 { top: 50%; opacity: 0.35; } .art-line-3 { top: 75%; }
+  .art-line-1 { top: 25%; } .art-line-2 { top: 50%; } .art-line-3 { top: 75%; }
 
   /* Divider */
   .about-divider {
     height: 1px; margin: 32px 0;
-    background: linear-gradient(to right, var(--primary-soft), var(--border), transparent);
+    background: var(--border);
   }
 
   /* Section title */
   .about-section-title {
     font-family: var(--font-display); font-size: 22px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: -0.02em;
     color: var(--fg-1); margin: 0 0 20px;
     display: flex; align-items: center; gap: 10px;
   }
   .about-section-title::after {
-    content: ''; flex: 1; height: 1px; background: var(--border); border-radius: 1px;
+    content: ''; flex: 1; height: 1px; background: var(--border); border-radius: var(--radius-pill, 9999px);
   }
 
   /* Interest grid */
@@ -214,23 +208,22 @@ import Calendar from '../components/widget/Calendar.svelte';
   }
   @media (max-width: 640px) { .interest-grid { grid-template-columns: 1fr; } }
   .interest-card {
-    padding: 16px 18px; border-radius: var(--radius-large);
+    padding: 16px 18px; border-radius: var(--radius-medium, 6px);
     background: var(--btn-regular-bg);
     border: 1px solid var(--border);
-    transition: background 120ms, transform 150ms, border-color 150ms;
+    transition: background 120ms, border-color 150ms;
   }
   .interest-card:hover {
-    background: var(--primary-soft); border-color: oklch(0.80 0.08 var(--hue));
-    transform: translateY(-2px);
+    background: var(--primary-soft); border-color: var(--primary);
   }
   .interest-icon {
-    width: 40px; height: 40px; border-radius: 0.6rem;
+    width: 38px; height: 38px; border-radius: var(--radius-small, 4px);
     background: var(--card-bg); color: var(--primary);
+    border: 1px solid var(--border);
     display: flex; align-items: center; justify-content: center;
     margin-bottom: 10px;
-    box-shadow: 0 2px 6px oklch(0.65 0.14 var(--hue) / 0.1);
   }
-  .interest-label { font-weight: 700; font-size: 14px; color: var(--fg-1); margin-bottom: 4px; }
+  .interest-label { font-weight: 700; font-size: 14px; color: var(--fg-1); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; font-family: var(--font-mono); }
   .interest-desc { font-size: 12.5px; color: var(--fg-2); line-height: 1.5; }
 
   /* Tech stack */
@@ -238,16 +231,18 @@ import Calendar from '../components/widget/Calendar.svelte';
   .about-site code {
     font-family: var(--font-mono); font-size: 13px;
     background: var(--inline-code-bg); color: var(--inline-code-color);
-    padding: 1px 5px; border-radius: 4px;
+    padding: 2px 7px; border-radius: var(--radius-small, 4px);
   }
   .tech-stack { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
   .tech-pill {
     display: inline-flex; align-items: center; gap: 6px;
-    padding: 6px 12px; border-radius: 999px;
-    font-size: 12.5px; font-weight: 600;
+    padding: 5px 12px; border-radius: var(--radius-pill, 9999px);
+    font-size: 12px; font-weight: 600; font-family: var(--font-mono);
+    text-transform: uppercase; letter-spacing: 0.06em;
     background: var(--btn-regular-bg); color: var(--btn-content);
     border: 1px solid var(--border);
   }
+  .tech-tag { color: var(--primary); }
 
   /* Contact */
   .about-contact p { font-size: 15px; color: var(--fg-2); line-height: 1.75; margin: 0 0 8px; }

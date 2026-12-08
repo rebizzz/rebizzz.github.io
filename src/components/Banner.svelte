@@ -1,90 +1,144 @@
-<script>
-  import { onMount, onDestroy } from 'svelte';
+<script lang="ts">
+  import { onMount } from 'svelte';
 
-  export let compact = false;
-  export let title = 'My Blog';
-  export let subtitle = '';
-
-  const BANNERS = [
-    { src: '/assets/banner-1.webp', alt: 'A scenic blog banner — writing and life' },
-    { src: '/assets/banner-2.webp', alt: 'Blog banner — anime and frontend' },
-    { src: '/assets/banner-3.webp', alt: 'Blog banner — cozy corner of the internet' },
-    { src: '/assets/banner-4.webp', alt: 'Blog banner — thoughts worth sharing' },
-  ];
-
-  const SUBTITLES = [
-    'Writing about things I love',
-    'Ideas, anime, and everything in between',
-    'Welcome to my corner of the internet',
-    'Thoughts worth sharing',
-    'Just another day, another post',
-  ];
-
-  let imgIdx = 0;
-  let typedText = '';
-  let phraseIdx = 0;
-  let deleting = false;
-
-  let bannerTimer;
-  let typeTimer;
-
-  function typeStep() {
-    const current = SUBTITLES[phraseIdx];
-    if (!deleting && typedText === current) {
-      typeTimer = setTimeout(() => { deleting = true; typeStep(); }, 2000);
-    } else if (deleting && typedText === '') {
-      deleting = false;
-      phraseIdx = (phraseIdx + 1) % SUBTITLES.length;
-      typeTimer = setTimeout(typeStep, 80);
-    } else {
-      typedText = deleting
-        ? current.substring(0, typedText.length - 1)
-        : current.substring(0, typedText.length + 1);
-      typeTimer = setTimeout(typeStep, deleting ? 50 : 80);
-    }
+  interface Props {
+    compact?: boolean;
+    title?: string;
+    subtitle?: string;
   }
 
+  let { compact = false, title = 'My Blog', subtitle = '' }: Props = $props();
+
+  const BANNERS = [
+    { src: '/assets/banner-1.webp', alt: 'Editorial header artwork 01' },
+    { src: '/assets/banner-2.webp', alt: 'Editorial header artwork 02' },
+    { src: '/assets/banner-3.webp', alt: 'Editorial header artwork 03' },
+    { src: '/assets/banner-4.webp', alt: 'Editorial header artwork 04' },
+  ];
+
+  const DEFAULT_SUBTITLE = 'Writing about software, anime, and systems worth remembering.';
+
+  let imgIdx = $state(0);
+  let bannerTimer: ReturnType<typeof setInterval> | undefined;
+
   onMount(() => {
-    if (!compact) {
-      bannerTimer = setInterval(() => { imgIdx = (imgIdx + 1) % BANNERS.length; }, 4000);
-      typeStep();
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!compact && !prefersReduced) {
+      bannerTimer = setInterval(() => {
+        imgIdx = (imgIdx + 1) % BANNERS.length;
+      }, 5000);
     }
+
+    return () => {
+      clearInterval(bannerTimer);
+    };
   });
 
-  onDestroy(() => {
-    clearInterval(bannerTimer);
-    clearTimeout(typeTimer);
-  });
+  const activeBanner = $derived(BANNERS[imgIdx]);
 </script>
 
-<div class="banner-wrap {compact ? 'compact' : ''}">
-  {#each BANNERS as banner, i}
-    <img
-      src={banner.src}
-      class="banner-img {i === imgIdx ? 'active-slide' : ''}"
-      style="opacity:{i === imgIdx ? 1 : 0}"
-      alt={banner.alt}
-      loading={i === 0 ? 'eager' : 'lazy'}
-      fetchpriority={i === 0 ? 'high' : 'auto'}
-    />
-  {/each}
+<section class="banner-wrap {compact ? 'compact' : ''}" aria-label="Page header">
+  <img
+    src={activeBanner.src}
+    class="banner-img"
+    alt={activeBanner.alt}
+    width="1440"
+    height={compact ? 220 : 420}
+    loading="eager"
+    decoding="async"
+    fetchpriority="high"
+  />
+
+  <div class="banner-scrim" aria-hidden="true"></div>
+
   <div class="banner-overlay">
     <h1 class="banner-title">{title}</h1>
+
     {#if !compact}
-      <div class="banner-subtitle">
-        {subtitle || typedText}<span class="cursor-blink">▎</span>
-      </div>
+      <p class="banner-subtitle">{subtitle || DEFAULT_SUBTITLE}</p>
     {/if}
   </div>
-  <svg class="waves" viewBox="0 24 150 28" preserveAspectRatio="none">
-    <defs>
-      <path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s58 18 88 18 58-18 88-18 58 18 88 18v44h-352z" />
-    </defs>
-    <g>
-      <use href="#gentle-wave" x="48" y="0" />
-      <use href="#gentle-wave" x="48" y="3" />
-      <use href="#gentle-wave" x="48" y="5" />
-      <use href="#gentle-wave" x="48" y="7" />
-    </g>
-  </svg>
-</div>
+</section>
+
+<style>
+  .banner-wrap {
+    position: relative;
+    width: 100%;
+    height: clamp(240px, 38vw, 420px);
+    margin: 0;
+    background: var(--page-bg, #141210);
+    overflow: hidden;
+  }
+
+  .banner-wrap.compact {
+    height: clamp(160px, 22vw, 220px);
+  }
+
+  .banner-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: contrast(1.04) saturate(0.85) brightness(0.76);
+  }
+
+  .banner-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(20, 18, 16, 0.32) 0%,
+      rgba(20, 18, 16, 0.72) 65%,
+      var(--page-bg, #141210) 100%
+    );
+    pointer-events: none;
+  }
+
+  .banner-overlay {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 12px;
+  }
+
+  .banner-title {
+    margin: 0;
+    font-family: var(--font-display, 'Newsreader', Georgia, serif);
+    font-weight: 500;
+    font-size: clamp(2.1rem, 4.8vw, 3.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    text-transform: none;
+    color: var(--fg, #F2EDE4);
+    word-break: break-word;
+  }
+
+  .banner-subtitle {
+    margin: 0;
+    max-width: 58ch;
+    font-family: var(--font-sans, 'Plus Jakarta Sans', system-ui, sans-serif);
+    font-size: clamp(0.9375rem, 1.4vw, 1.0625rem);
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--fg-muted, #A69D91);
+  }
+
+  @media (max-width: 480px) {
+    .banner-overlay {
+      padding: 20px 16px;
+      gap: 8px;
+    }
+  }
+</style>

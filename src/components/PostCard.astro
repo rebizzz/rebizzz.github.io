@@ -3,55 +3,68 @@ import { formatDate, formatDateTime, slugify } from '../utils/content-utils';
 
 interface Props {
   post: any;
-  index: number;
-  currentPage: number;
+  index?: number;
+  currentPage?: number;
 }
 
-const { post, index, currentPage } = Astro.props;
-const PAGE_SIZE = 8;
-const num = String((currentPage - 1) * PAGE_SIZE + index + (currentPage === 1 ? 2 : 1)).padStart(2, '0');
+const { post } = Astro.props;
 ---
 
-<article class={`pcard${post.data.encrypted ? ' pcard-locked' : ''}`} style={`animation-delay:${index * 40}ms`}>
-
-  <div class="pcard-index" aria-hidden="true">
-    <span class="pcard-num">{num}</span>
-    <time class="pcard-date" datetime={post.data.published.toISOString()}>
-      {formatDate(post.data.published)}
-    </time>
-  </div>
-
+<article class={`pcard${post.data.encrypted ? ' pcard-locked' : ''}${post.data.image ? ' pcard-has-media' : ''}`}>
   <div class="pcard-body">
     <div class="pcard-eyebrow">
+      <time class="pcard-date" datetime={post.data.published.toISOString()}>
+        {formatDate(post.data.published)}
+      </time>
+      {post.data.category && (
+        <>
+          <span class="pcard-sep" aria-hidden="true">·</span>
+          <a href={`/category/${slugify(post.data.category)}`} class="pcard-cat" data-astro-prefetch>
+            {post.data.category}
+          </a>
+        </>
+      )}
+      {post.data.readTime && (
+        <>
+          <span class="pcard-sep" aria-hidden="true">·</span>
+          <span class="pcard-read">{post.data.readTime}</span>
+        </>
+      )}
+      {post.data.series && (
+        <span class="pcard-series">{post.data.series}</span>
+      )}
       {post.data.encrypted && (
         <span class="pcard-badge-lock">
-          <iconify-icon icon="material-symbols:lock-outline" width="9"></iconify-icon>
-          LOCKED
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="11" width="16" height="10" rx="1.5" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          </svg>
+          Locked
         </span>
       )}
       {post.data.unlockAt && new Date() < post.data.unlockAt && (
         <span class="pcard-badge-lock pcard-badge-time">
-          <iconify-icon icon="material-symbols:lock-clock" width="9"></iconify-icon>
-          UNLOCKS {formatDateTime(post.data.unlockAt)}
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+          Unlocks {formatDateTime(post.data.unlockAt)}
         </span>
       )}
-      {post.data.category && (
-        <a href={`/category/${slugify(post.data.category)}`} class="pcard-cat" data-astro-prefetch>
-          <iconify-icon icon="material-symbols:bookmark-outline" width="10"></iconify-icon>
-          {post.data.category}
-        </a>
-      )}
-      {post.data.series && <span class="pcard-series">{post.data.series}</span>}
-      {post.data.readTime && <span class="pcard-read">{post.data.readTime}</span>}
     </div>
+
     <h3 class="pcard-title">
       <a href={`/posts/${post.id}`} data-astro-prefetch>
         {post.data.title}
         {post.data.titleTinted && <span class="pcard-tint"> {post.data.titleTinted}</span>}
       </a>
     </h3>
-    <p class="pcard-desc">{post.data.description}</p>
-    {post.data.tags.length > 0 && (
+
+    {post.data.description && (
+      <p class="pcard-desc">{post.data.description}</p>
+    )}
+
+    {post.data.tags?.length > 0 && (
       <div class="pcard-tags">
         {post.data.tags.slice(0, 3).map((tag: string) => (
           <a href={`/tag/${slugify(tag)}`} class="pcard-tag" data-astro-prefetch>#{tag}</a>
@@ -60,16 +73,11 @@ const num = String((currentPage - 1) * PAGE_SIZE + index + (currentPage === 1 ? 
     )}
   </div>
 
-  <a href={`/posts/${post.id}`} class="pcard-media" tabindex="-1" aria-hidden="true" data-astro-prefetch>
-    {post.data.image
-      ? <div class="pcard-photo">
-          <img src={post.data.image} alt={post.data.title} loading="lazy" width="130" height="130" />
-          <div class="pcard-photo-veil"></div>
-          <iconify-icon icon="material-symbols:chevron-right-rounded" width="28" class="pcard-photo-chevron"></iconify-icon>
-        </div>
-      : <div class="pcard-enter">
-          <iconify-icon icon="material-symbols:chevron-right-rounded" width="22" class="pcard-chevron"></iconify-icon>
-        </div>
-    }
-  </a>
+  {post.data.image && (
+    <a href={`/posts/${post.id}`} class="pcard-media" tabindex="-1" aria-hidden="true" data-astro-prefetch>
+      <div class="pcard-photo">
+        <img src={post.data.image} alt="" loading="lazy" width="132" height="100" />
+      </div>
+    </a>
+  )}
 </article>

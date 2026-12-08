@@ -11,8 +11,8 @@ const posts = await getPostsBySeries(seriesName);
 ---
 {posts.length > 1 && (
   <div class="card">
-    <div class="widget-title">
-      <iconify-icon icon="material-symbols:library-books-outline" width="13" style="vertical-align:-2px;margin-right:4px"></iconify-icon>
+    <div class="widget-title" style="display:flex;align-items:center;gap:6px">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
       Series: {seriesName}
     </div>
     <div class="toc">
@@ -21,7 +21,7 @@ const posts = await getPostsBySeries(seriesName);
           href={`/posts/${post.id}`}
           class={`toc-item${post.id === currentId ? ' active' : ''}`}
         >
-          <span class="badge">{i + 1}</span>
+          <span class="badge">{String(i + 1).padStart(2, '0')}</span>
           <span>{post.data.title}</span>
         </a>
       ))}

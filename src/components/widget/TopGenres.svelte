@@ -129,11 +129,12 @@
         <span class="sk-line" style="width:{50 + (i * 13) % 35}%"></span>
       </div>
     {/each}
+  {:else if genres.length === 0}
+    <div class="genre-empty">NO GENRE DATA</div>
   {:else}
-    {#each genres as g}
-      <div class="genre-row" style="--g-hue:{g.hue}">
-        <span class="genre-dot"></span>
-        <iconify-icon icon={g.icon} width="13"></iconify-icon>
+    {#each genres as g, i}
+      <div class="genre-row">
+        <span class="genre-idx">[{String(i + 1).padStart(2, '0')}]</span>
         <span class="genre-label">{g.label}</span>
       </div>
     {/each}
@@ -152,17 +153,23 @@
     font-size: 13px; color: var(--fg-2);
   }
   .genre-dot {
-    width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
-    background: oklch(0.70 0.14 var(--g-hue, 30));
+    width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+    background: var(--primary);
   }
-  .genre-label { font-size: 12.5px; }
+  .genre-idx {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--primary);
+    flex-shrink: 0;
+  }
+  .genre-label { font-size: 12.5px; text-transform: uppercase; font-family: var(--font-mono); letter-spacing: 0.04em; }
+  .genre-empty { font-family: var(--font-mono); font-size: 11px; color: var(--fg-3); }
 
   .sk .genre-dot { background: var(--btn-regular-bg); }
   .sk-line {
-    height: 10px; border-radius: 4px;
-    background: linear-gradient(90deg, var(--btn-regular-bg) 25%, var(--hover) 50%, var(--btn-regular-bg) 75%);
-    background-size: 200% 100%;
+    height: 10px; border-radius: var(--radius-small, 4px);
+    background: var(--btn-regular-bg);
     animation: skim 1.2s ease-in-out calc(var(--i, 0) * 80ms) infinite;
   }
-  @keyframes skim { 0%{background-position:-100% 0} 100%{background-position:100% 0} }
+  @keyframes skim { 0%,100%{opacity:0.4} 50%{opacity:0.9} }
 </style>

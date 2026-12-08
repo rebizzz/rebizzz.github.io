@@ -26,17 +26,25 @@
     } catch { /* keep offset = 0 */ }
   }
 
+  function toDate(d) {
+    if (d instanceof Date) return isNaN(d.getTime()) ? null : d;
+    if (typeof d === 'string' || typeof d === 'number') {
+      const parsed = new Date(d);
+      return isNaN(parsed.getTime()) ? null : parsed;
+    }
+    return null;
+  }
+  $: unlockDate = toDate(unlockAt);
   function now() { return Date.now() + serverOffset; }
-  function isValidDate(d) { return d instanceof Date && !isNaN(d.getTime()); }
   function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
   function pad(n) { return String(n).padStart(2, '0'); }
 
   // ── Decrypt & inject content ──────────────────────────────
   function injectContent() {
     if (!contentEl) return;
-    if (encryptedContent) {
+    if (encryptedContent && unlockDate) {
       try {
-        const key = String(unlockAt.getTime());
+        const key = String(unlockDate.getTime());
         const bytes = CryptoJS.AES.decrypt(encryptedContent, key);
         const raw = bytes.toString(CryptoJS.enc.Utf8);
         if (raw.startsWith('MIZUKI-TIMELOCK:')) {
@@ -65,8 +73,8 @@
   }
 
   function computeCountdown() {
-    if (!isValidDate(unlockAt)) return;
-    const diff = unlockAt.getTime() - now();
+    if (!unlockDate) return;
+    const diff = unlockDate.getTime() - now();
     if (diff <= 0) { triggerUnlock(); return; }
     const totalSec = Math.floor(diff / 1000);
     days    = Math.floor(totalSec / 86400);
@@ -77,7 +85,7 @@
 
   onMount(async () => {
     await syncServerTime();
-    if (!isValidDate(unlockAt) || now() >= unlockAt.getTime()) {
+    if (!unlockDate || now() >= unlockDate.getTime()) {
       phase = 'revealed';
       mounted = true;
       await sleep(20);
@@ -96,17 +104,20 @@
 {#if mounted}
   {#if phase !== 'revealed'}
     <div class="tl-scene">
-      <div class="tl-blob b1" aria-hidden="true"></div>
-      <div class="tl-blob b2" aria-hidden="true"></div>
-
       <div class="tl-card" class:phase-unlocking={phase === 'unlocking'} bind:this={cardEl}>
 
         <div class="tl-lock-ring" class:unlocking={phase === 'unlocking'}>
           <div class="tl-lock-icon">
             {#if phase === 'unlocking'}
-              <iconify-icon icon="material-symbols:lock-open-outline" width="36"></iconify-icon>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 9.9-1" />
+              </svg>
             {:else}
-              <iconify-icon icon="material-symbols:lock-clock" width="36"></iconify-icon>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
             {/if}
           </div>
         </div>
@@ -144,10 +155,12 @@
             </div>
           </div>
 
-          <div class="tl-unlock-date">
-            {unlockAt.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
-            at {unlockAt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })}
-          </div>
+          {#if unlockDate}
+            <div class="tl-unlock-date">
+              {unlockDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+              at {unlockDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })}
+            </div>
+          {/if}
         {/if}
 
       </div>

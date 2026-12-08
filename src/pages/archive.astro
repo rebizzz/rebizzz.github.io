@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Banner from '../components/Banner.svelte';
-import { getSortedPosts, groupPostsByYear, formatDate } from '../utils/content-utils';
+import { getSortedPosts, groupPostsByYear } from '../utils/content-utils';
 
 const posts = await getSortedPosts();
 const byYear = groupPostsByYear(posts);

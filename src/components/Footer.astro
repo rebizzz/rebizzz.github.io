@@ -1,5 +1,85 @@
 ---
+import { SITE } from '../config';
 ---
 <footer class="footer">
-  Built with <span class="heart">❤️</span> using Astro · CC BY-NC-SA 4.0 · Mizuki theme by LyraVoid
+  <div class="footer-inner">
+    <div class="footer-left">
+      <span class="footer-author">{SITE.author}</span>
+      <span class="footer-sep" aria-hidden="true">·</span>
+      <span class="footer-copy">Built with Astro · CC BY-NC-SA 4.0</span>
+    </div>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/archive">Archive</a>
+      <a href="/guestbook">Guestbook</a>
+      <a href="/about">About</a>
+      <a href="/rss.xml">RSS</a>
+    </nav>
+  </div>
 </footer>
+
+<style>
+  .footer {
+    width: 100%;
+    max-width: 1120px;
+    margin: auto auto 0;
+    padding: 24px 24px 36px;
+    border-top: 1px solid var(--border);
+    background: transparent;
+    color: var(--fg-muted);
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    font-family: var(--font-sans, 'Plus Jakarta Sans', system-ui, sans-serif);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .footer-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .footer-author {
+    color: var(--fg);
+    font-weight: 500;
+  }
+
+  .footer-sep {
+    color: var(--primary);
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .footer-links a {
+    color: var(--fg-muted);
+    text-decoration: none;
+    transition: color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .footer-links a:hover {
+    color: var(--primary);
+  }
+
+  @media (max-width: 640px) {
+    .footer {
+      padding: 20px 16px 28px;
+    }
+    .footer-inner {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+  }
+</style>

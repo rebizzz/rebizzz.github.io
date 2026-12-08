@@ -5,7 +5,7 @@ import { WEB3FORMS_KEY } from '../config';
 ---
 
 <Layout pathname="/guestbook" title="Guestbook">
-  <Banner client:load compact title="Guestbook" subtitle="Leave a note ✦" />
+  <Banner client:load compact title="Guestbook" subtitle="Leave a note ///" />
   <div class="gb-wrap">
 
     <!-- Submission form -->
@@ -13,10 +13,12 @@ import { WEB3FORMS_KEY } from '../config';
       <h2 class="gb-section-title">Sign the Guestbook</h2>
       <p class="gb-section-sub">Say hi, share a thought, or just leave your mark.</p>
 
-      <div class="gb-success-msg gb-success-hidden" id="gb-success" aria-live="polite">
-        <iconify-icon icon="material-symbols:check-circle-outline" width="20"></iconify-icon>
+      <div class="gb-success-msg gb-hidden" id="gb-success" aria-live="polite">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="9 12 11 14 15 10"/></svg>
         Thanks for signing! Your entry will appear after moderation.
       </div>
+
+      <div class="gb-error-msg gb-hidden" id="gb-error" role="alert"></div>
 
       {!WEB3FORMS_KEY && (
         <div class="gb-setup-msg">
@@ -79,7 +81,7 @@ import { WEB3FORMS_KEY } from '../config';
         </div>
 
         <button type="submit" class="gb-submit">
-          <iconify-icon icon="material-symbols:send" width="15"></iconify-icon>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
           Sign Guestbook
         </button>
       </form>
@@ -93,7 +95,7 @@ import { WEB3FORMS_KEY } from '../config';
       </div>
 
       <div class="gb-empty-state">
-        <iconify-icon icon="material-symbols:rate-review-outline" width="32"></iconify-icon>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
         <p>No entries yet — be the first to sign!</p>
       </div>
     </section>
@@ -101,44 +103,61 @@ import { WEB3FORMS_KEY } from '../config';
 </Layout>
 
 <script>
-  const textarea = document.getElementById('gb-message');
-  const counter  = document.getElementById('gb-char-count');
-  const form     = document.getElementById('gb-form') as HTMLFormElement | null;
-  const success  = document.getElementById('gb-success');
-  const btn      = form?.querySelector('button[type="submit"]') as HTMLButtonElement | null;
+  function initGuestbook() {
+    const textarea = document.getElementById('gb-message') as HTMLTextAreaElement | null;
+    const counter  = document.getElementById('gb-char-count');
+    const form     = document.getElementById('gb-form') as HTMLFormElement | null;
+    const success  = document.getElementById('gb-success');
+    const errorBox = document.getElementById('gb-error');
+    const btn      = form?.querySelector('button[type="submit"]') as HTMLButtonElement | null;
 
-  if (textarea && counter) {
-    textarea.addEventListener('input', () => {
-      const len = (textarea as HTMLTextAreaElement).value.length;
-      counter.textContent = `${len} / 280`;
-      counter.classList.toggle('gb-char-warn', len >= 250);
-    });
-  }
+    if (textarea && counter && !textarea.dataset.bound) {
+      textarea.dataset.bound = '1';
+      textarea.addEventListener('input', () => {
+        const len = textarea.value.length;
+        counter.textContent = `${len} / 280`;
+        counter.classList.toggle('gb-char-warn', len >= 250);
+      });
+    }
 
-  if (form && success) {
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (btn) btn.disabled = true;
-      try {
-        const res = await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(Object.fromEntries(new FormData(form))),
-        });
-        const data = await res.json();
-        if (data.success) {
-          form.hidden = true;
-          success.classList.remove('gb-success-hidden');
-        } else {
-          alert(data.message ?? 'Something went wrong. Try again.');
+    if (form && success && !form.dataset.bound) {
+      form.dataset.bound = '1';
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (errorBox) {
+          errorBox.textContent = '';
+          errorBox.classList.add('gb-hidden');
+        }
+        if (btn) btn.disabled = true;
+        try {
+          const res = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(Object.fromEntries(new FormData(form))),
+          });
+          const data = await res.json();
+          if (data.success) {
+            form.hidden = true;
+            success.classList.remove('gb-hidden');
+          } else {
+            if (errorBox) {
+              errorBox.textContent = data.message ?? 'Something went wrong. Try again.';
+              errorBox.classList.remove('gb-hidden');
+            }
+            if (btn) btn.disabled = false;
+          }
+        } catch {
+          if (errorBox) {
+            errorBox.textContent = 'Network error. Try again.';
+            errorBox.classList.remove('gb-hidden');
+          }
           if (btn) btn.disabled = false;
         }
-      } catch {
-        alert('Network error. Try again.');
-        if (btn) btn.disabled = false;
-      }
-    });
+      });
+    }
   }
+
+  document.addEventListener('astro:page-load', initGuestbook);
 </script>
 
 <style>
@@ -174,29 +193,25 @@ import { WEB3FORMS_KEY } from '../config';
     line-height: 1.5;
   }
 
-  .gb-success-hidden { display: none !important; }
+  .gb-hidden { display: none !important; }
 
   .gb-setup-msg {
     padding: 12px 16px;
-    background: oklch(0.94 0.04 60);
-    border: 1px solid oklch(0.80 0.10 60 / 0.4);
-    border-radius: 0.6rem;
+    background: var(--btn-regular-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-medium, 6px);
     font-size: 13px;
-    color: oklch(0.42 0.10 60);
+    color: var(--fg-2);
     margin-bottom: 16px;
   }
-  .dark .gb-setup-msg {
-    background: oklch(0.28 0.05 60);
-    color: oklch(0.78 0.10 60);
-    border-color: oklch(0.50 0.10 60 / 0.4);
-  }
-  .gb-setup-msg a { color: inherit; font-weight: 700; }
+  .gb-setup-msg a { color: var(--primary); font-weight: 700; }
   .gb-setup-msg code {
     font-family: var(--font-mono);
     font-size: 11px;
-    background: oklch(0.88 0.05 60 / 0.5);
+    background: var(--primary-soft);
+    color: var(--primary);
     padding: 1px 4px;
-    border-radius: 3px;
+    border-radius: var(--radius-small, 4px);
   }
 
   .gb-success-msg {
@@ -204,19 +219,25 @@ import { WEB3FORMS_KEY } from '../config';
     align-items: center;
     gap: 8px;
     padding: 14px 16px;
-    background: oklch(0.92 0.06 145);
-    border: 1px solid oklch(0.72 0.12 145 / 0.4);
-    border-radius: 0.75rem;
-    color: oklch(0.38 0.12 145);
-    font-size: 14px;
+    background: var(--btn-regular-bg);
+    border: 1px solid var(--primary);
+    border-radius: var(--radius-medium, 6px);
+    color: var(--fg-1);
+    font-size: 13px;
+    font-family: var(--font-mono);
     font-weight: 600;
     margin-bottom: 16px;
   }
 
-  .dark .gb-success-msg {
-    background: oklch(0.28 0.06 145);
-    color: oklch(0.80 0.12 145);
-    border-color: oklch(0.50 0.12 145 / 0.4);
+  .gb-error-msg {
+    padding: 12px 16px;
+    background: var(--primary-soft);
+    border: 1px solid var(--primary);
+    border-radius: var(--radius-medium, 6px);
+    color: var(--primary);
+    font-size: 13px;
+    font-family: var(--font-mono);
+    margin-bottom: 16px;
   }
 
   .gb-form {
@@ -275,12 +296,12 @@ import { WEB3FORMS_KEY } from '../config';
     padding: 10px 14px;
     background: var(--btn-regular-bg);
     border: 1px solid var(--border);
-    border-radius: 0.6rem;
+    border-radius: var(--radius-medium, 6px);
     font-size: 14px;
     color: var(--fg-1);
     font-family: var(--font-display);
     outline: none;
-    transition: border-color 150ms, box-shadow 150ms;
+    transition: border-color 150ms;
     width: 100%;
     box-sizing: border-box;
   }
@@ -291,7 +312,7 @@ import { WEB3FORMS_KEY } from '../config';
 
   .gb-input:focus {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px oklch(0.70 0.15 var(--hue) / 0.15);
+    outline: 1px solid var(--primary);
   }
 
   .gb-textarea {
@@ -307,20 +328,20 @@ import { WEB3FORMS_KEY } from '../config';
     padding: 11px 22px;
     background: var(--primary);
     color: white;
-    border: none;
-    border-radius: 999px;
-    font-size: 14px;
-    font-family: var(--font-display);
+    border: 1px solid var(--primary);
+    border-radius: var(--radius-medium, 6px);
+    font-size: 13px;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
     font-weight: 700;
     cursor: pointer;
-    transition: background 150ms, transform 100ms;
+    transition: background 150ms;
     align-self: flex-start;
-    box-shadow: 0 4px 12px oklch(0.70 0.15 var(--hue) / 0.3);
   }
 
   .gb-submit:hover {
-    background: oklch(0.62 0.18 var(--hue));
-    transform: translateY(-1px);
+    background: var(--primary-hover);
   }
 
   /* Entries */
@@ -337,13 +358,13 @@ import { WEB3FORMS_KEY } from '../config';
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--fg-3);
+    font-family: var(--font-mono);
   }
 
   .gb-entries-note {
     font-size: 11px;
     color: var(--fg-4);
     font-family: var(--font-mono);
-    font-style: italic;
   }
 
   .gb-empty-state {
@@ -353,10 +374,11 @@ import { WEB3FORMS_KEY } from '../config';
     gap: 10px;
     padding: 48px 24px;
     color: var(--fg-4);
-    font-size: 14px;
+    font-size: 13px;
+    font-family: var(--font-mono);
     text-align: center;
     border: 1px dashed var(--border);
-    border-radius: var(--radius-large);
+    border-radius: var(--radius-large, 8px);
   }
   .gb-empty-state p { margin: 0; }
 

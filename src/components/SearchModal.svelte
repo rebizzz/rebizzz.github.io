@@ -1,97 +1,197 @@
-<script>
-  import { onMount, onDestroy } from 'svelte';
+<script lang="ts">
+  import { onMount } from 'svelte';
 
-  export let posts = [];
+  interface SearchPost {
+    id: string;
+    title: string;
+    description?: string;
+    category?: string;
+    tags: string[];
+  }
 
-  let open = false;
-  let query = '';
-  let inputEl;
+  interface Props {
+    posts?: SearchPost[];
+  }
 
-  $: results = query.trim().length < 2
-    ? []
-    : posts.filter(p => {
-        const q = query.toLowerCase();
-        return (
-          p.title.toLowerCase().includes(q) ||
-          p.description.toLowerCase().includes(q) ||
-          p.category?.toLowerCase().includes(q) ||
-          p.tags.some(t => t.toLowerCase().includes(q))
-        );
-      }).slice(0, 10);
+  let { posts = [] }: Props = $props();
+
+  let open = $state(false);
+  let query = $state('');
+  let activeIdx = $state(-1);
+  let inputEl: HTMLInputElement | undefined = $state();
+  let resultsEl: HTMLDivElement | undefined = $state();
+  let lastFocusedEl: HTMLElement | null = null;
+
+  const results = $derived(
+    query.trim().length < 2
+      ? []
+      : posts
+          .filter((p) => {
+            const q = query.toLowerCase();
+            return (
+              p.title.toLowerCase().includes(q) ||
+              (p.description ?? '').toLowerCase().includes(q) ||
+              (p.category ?? '').toLowerCase().includes(q) ||
+              p.tags.some((t) => t.toLowerCase().includes(q))
+            );
+          })
+          .slice(0, 10)
+  );
+
+  $effect(() => {
+    activeIdx = results.length > 0 ? 0 : -1;
+  });
 
   function openModal() {
+    lastFocusedEl = document.activeElement as HTMLElement | null;
     open = true;
     query = '';
+    activeIdx = -1;
     requestAnimationFrame(() => inputEl?.focus());
   }
 
   function closeModal() {
     open = false;
     query = '';
+    activeIdx = -1;
+    if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+      requestAnimationFrame(() => lastFocusedEl?.focus());
+    }
   }
 
-  function onKey(e) {
-    if (e.key === 'Escape') closeModal();
-    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+  function scrollActiveIntoView(idx: number) {
+    if (!resultsEl || idx < 0) return;
+    const item = resultsEl.querySelectorAll<HTMLElement>('.search-result')[idx];
+    item?.scrollIntoView({ block: 'nearest' });
+  }
+
+  function onGlobalKey(e: KeyboardEvent) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
-      open ? closeModal() : openModal();
+      if (open) closeModal();
+      else openModal();
+      return;
+    }
+
+    if (!open) return;
+
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeModal();
+      return;
+    }
+
+    if (e.key === 'ArrowDown') {
+      if (results.length === 0) return;
+      e.preventDefault();
+      activeIdx = (activeIdx + 1) % results.length;
+      scrollActiveIntoView(activeIdx);
+      return;
+    }
+
+    if (e.key === 'ArrowUp') {
+      if (results.length === 0) return;
+      e.preventDefault();
+      activeIdx = activeIdx <= 0 ? results.length - 1 : activeIdx - 1;
+      scrollActiveIntoView(activeIdx);
+      return;
+    }
+
+    if (e.key === 'Enter' && activeIdx >= 0 && results[activeIdx]) {
+      e.preventDefault();
+      const targetUrl = `/posts/${results[activeIdx].id}`;
+      closeModal();
+      window.location.href = targetUrl;
     }
   }
 
   onMount(() => {
-    window.addEventListener('keydown', onKey);
+    window.addEventListener('keydown', onGlobalKey);
     window.addEventListener('open-search', openModal);
-  });
-  onDestroy(() => {
-    if (typeof window !== 'undefined') {
-      window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onGlobalKey);
       window.removeEventListener('open-search', openModal);
-    }
+    };
   });
 
-  function escapeHtml(str) {
-    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  function escapeHtml(str: string) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
   }
 
-  function highlight(text, q) {
+  function highlight(text: string, q: string) {
     if (!q || !text) return escapeHtml(text);
     const safe = escapeHtml(text);
-    const safeQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const safeQ = q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (!safeQ) return safe;
     const re = new RegExp(`(${safeQ})`, 'gi');
     return safe.replace(re, '<mark>$1</mark>');
   }
 </script>
 
 {#if open}
-  <div class="search-backdrop" on:click={closeModal} role="presentation"></div>
-  <div class="search-modal" role="dialog" aria-label="Search">
+  <div class="search-backdrop" onclick={closeModal} role="presentation"></div>
+  <div
+    class="search-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Search posts"
+  >
     <div class="search-bar">
-      <iconify-icon icon="material-symbols:search" width="20" class="search-icon"></iconify-icon>
+      <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-3.5-3.5" />
+      </svg>
       <input
         bind:this={inputEl}
         bind:value={query}
-        placeholder="Search posts…"
+        placeholder="Search posts, tags, categories..."
         class="search-input"
         type="text"
         autocomplete="off"
         spellcheck="false"
+        aria-label="Search query"
+        aria-activedescendant={activeIdx >= 0 ? `search-option-${activeIdx}` : undefined}
       />
       {#if query}
-        <button class="search-clear" on:click={() => (query = '')} title="Clear">
-          <iconify-icon icon="material-symbols:close" width="16"></iconify-icon>
+        <button
+          type="button"
+          class="search-clear"
+          onclick={() => { query = ''; inputEl?.focus(); }}
+          aria-label="Clear search query"
+          title="Clear"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
         </button>
       {/if}
-      <button class="search-esc" on:click={closeModal} aria-label="Close search">esc</button>
+      <button type="button" class="search-esc" onclick={closeModal} aria-label="Close search">
+        Esc
+      </button>
     </div>
 
-    <div class="search-results">
+    <div class="search-results" bind:this={resultsEl} role="listbox" aria-label="Search results">
       {#if query.trim().length > 0 && query.trim().length < 2}
-        <div class="search-hint">Keep typing…</div>
+        <div class="search-hint">Type at least 2 characters to search</div>
       {:else if results.length === 0 && query.trim().length >= 2}
-        <div class="search-hint">No results for "<strong>{query}</strong>"</div>
+        <div class="search-hint">
+          No matches found for "<strong>{query}</strong>"
+        </div>
       {:else if results.length > 0}
-        {#each results as post}
-          <a href={`/posts/${post.id}`} class="search-result" on:click={closeModal}>
+        {#each results as post, i}
+          <a
+            id={`search-option-${i}`}
+            href={`/posts/${post.id}`}
+            role="option"
+            aria-selected={i === activeIdx}
+            class="search-result {i === activeIdx ? 'is-active' : ''}"
+            onmouseenter={() => (activeIdx = i)}
+            onclick={closeModal}
+          >
             <div class="sr-title">{@html highlight(post.title, query)}</div>
             {#if post.description}
               <div class="sr-desc">{@html highlight(post.description, query)}</div>
@@ -110,111 +210,250 @@
     </div>
 
     <div class="search-footer">
-      <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
-      <span><kbd>↵</kbd> open</span>
-      <span><kbd>esc</kbd> close</span>
-      <span><kbd>⌘K</kbd> toggle</span>
+      <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+      <span><kbd>↵</kbd> Open</span>
+      <span><kbd>Esc</kbd> Close</span>
+      <span><kbd>⌘K</kbd> Toggle</span>
     </div>
   </div>
 {/if}
 
 <style>
   .search-backdrop {
-    position: fixed; inset: 0; z-index: 900;
-    background: rgb(0 0 0 / 0.5);
-    backdrop-filter: blur(4px);
-    animation: fade-in 150ms ease;
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    background: rgba(14, 12, 10, 0.78);
   }
-  @keyframes fade-in { from { opacity: 0; } }
 
   .search-modal {
-    position: fixed; top: 15vh; left: 50%; transform: translateX(-50%);
+    position: fixed;
+    top: 12vh;
+    left: 50%;
+    transform: translateX(-50%);
     z-index: 901;
-    width: min(640px, calc(100vw - 32px));
+    width: min(640px, calc(100vw - 24px));
     background: var(--card-bg);
     border: 1px solid var(--border);
-    border-radius: var(--radius-large);
-    box-shadow: 0 24px 64px rgba(0,0,0,0.22), 0 4px 16px rgba(0,0,0,0.10);
+    border-radius: var(--radius-medium, 8px);
     overflow: hidden;
-    animation: modal-in 160ms cubic-bezier(.34,1.56,.64,1);
-  }
-  @keyframes modal-in {
-    from { opacity: 0; transform: translateX(-50%) translateY(-12px) scale(0.96); }
   }
 
   .search-bar {
-    display: flex; align-items: center; gap: 10px;
-    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
     border-bottom: 1px solid var(--border);
+    background: var(--surface-elevated);
     overflow: hidden;
   }
-  .search-icon { color: var(--fg-3); flex-shrink: 0; }
+
+  .search-icon {
+    color: var(--primary);
+    flex-shrink: 0;
+  }
+
   .search-input {
-    flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
-    font-family: var(--font-display); font-size: 16px; color: var(--fg-1);
-    overflow: hidden; text-overflow: ellipsis;
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font-family: var(--font-sans, 'Plus Jakarta Sans', system-ui, sans-serif);
+    font-size: 14px;
+    color: var(--fg);
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .search-input::placeholder { color: var(--fg-4); }
+
+  .search-input::placeholder {
+    color: var(--fg-muted);
+  }
+
   .search-clear {
-    border: 0; background: none; cursor: pointer; color: var(--fg-3);
-    display: flex; align-items: center;
-    padding: 4px; border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    cursor: pointer;
+    color: var(--fg-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    border-radius: var(--radius-small, 4px);
+    flex-shrink: 0;
+    transition: color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 220ms cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .search-clear:hover { color: var(--fg-1); background: var(--btn-plain-bg-hover); }
+
+  .search-clear:hover {
+    color: var(--fg);
+    border-color: var(--primary);
+  }
+
+  .search-clear:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+  }
+
   .search-esc {
-    font-family: var(--font-mono); font-size: 11px; color: var(--fg-3);
-    background: var(--btn-regular-bg); border-radius: 4px;
-    padding: 2px 8px; cursor: pointer; border: 1px solid var(--border);
-    white-space: nowrap; line-height: 1.6;
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--fg-muted);
+    background: var(--card-bg);
+    border-radius: var(--radius-small, 4px);
+    padding: 4px 8px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+    line-height: 1.3;
+    flex-shrink: 0;
+    transition: color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 220ms cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .search-esc:hover { color: var(--primary); background: var(--btn-regular-bg-hover); }
+
+  .search-esc:hover {
+    color: var(--fg);
+    border-color: var(--primary);
+  }
+
+  .search-esc:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+  }
 
   .search-results {
-    max-height: 420px; overflow-y: auto;
+    max-height: min(420px, 55vh);
+    overflow-y: auto;
+    overflow-x: hidden;
     padding: 8px;
   }
+
   .search-hint {
-    padding: 24px; text-align: center;
-    font-size: 14px; color: var(--fg-3);
+    padding: 28px 16px;
+    text-align: center;
+    font-family: var(--font-sans, 'Plus Jakarta Sans', system-ui, sans-serif);
+    font-size: 13.5px;
+    color: var(--fg-muted);
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
+
+  .search-hint strong {
+    color: var(--fg);
+  }
+
   .search-result {
-    display: block; padding: 12px 14px; border-radius: 0.6rem;
-    cursor: pointer; text-decoration: none;
-    transition: background 120ms;
+    display: block;
+    padding: 10px 12px;
+    border-radius: var(--radius-small, 4px);
+    border: 1px solid transparent;
+    border-left: 3px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .search-result:hover { background: var(--btn-plain-bg-hover); }
+
+  .search-result:hover,
+  .search-result.is-active {
+    background: var(--surface-elevated);
+    border-color: var(--border);
+    border-left-color: var(--primary);
+  }
+
+  .search-result:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+  }
+
   .sr-title {
-    font-family: var(--font-display); font-weight: 700; font-size: 15px;
-    color: var(--fg-1); margin-bottom: 3px;
+    font-family: var(--font-sans, 'Plus Jakarta Sans', system-ui, sans-serif);
+    font-weight: 600;
+    font-size: 14.5px;
+    line-height: 1.35;
+    color: var(--fg);
+    margin-bottom: 4px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
+
+  .search-result.is-active .sr-title,
+  .search-result:hover .sr-title {
+    color: var(--primary);
+  }
+
   .sr-desc {
-    font-size: 13px; color: var(--fg-2); line-height: 1.4;
-    display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
-    margin-bottom: 5px;
+    font-family: var(--font-sans, 'Plus Jakarta Sans', system-ui, sans-serif);
+    font-size: 13px;
+    color: var(--fg-muted);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 8px;
   }
-  .sr-meta { display: flex; flex-wrap: wrap; gap: 4px; }
+
+  .sr-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 11px;
+  }
+
   .sr-cat {
-    font-size: 11px; padding: 2px 8px; border-radius: 999px;
-    background: var(--primary-soft); color: var(--primary); font-weight: 600;
+    padding: 2px 7px;
+    border-radius: var(--radius-small, 4px);
+    background: var(--primary-soft, rgba(230, 25, 25, 0.14));
+    border: 1px solid var(--border);
+    color: var(--primary);
+    font-weight: 500;
   }
+
   .sr-tag {
-    font-size: 11px; padding: 2px 8px; border-radius: 999px;
-    background: var(--btn-regular-bg); color: var(--btn-content);
+    padding: 2px 7px;
+    border-radius: var(--radius-small, 4px);
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    color: var(--fg-muted);
   }
 
   .search-results :global(mark) {
-    background: oklch(0.92 0.12 var(--hue)); color: var(--primary);
-    border-radius: 2px; padding: 0 1px;
+    background: var(--primary-soft, rgba(230, 25, 25, 0.22));
+    color: var(--fg);
+    border-radius: 2px;
+    padding: 0 2px;
   }
 
   .search-footer {
-    display: flex; gap: 16px; padding: 8px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 10px 16px;
     border-top: 1px solid var(--border);
-    font-size: 11px; color: var(--fg-3);
+    background: var(--surface-elevated);
+    font-family: var(--font-sans, 'Plus Jakarta Sans', system-ui, sans-serif);
+    font-size: 12px;
+    color: var(--fg-muted);
   }
+
   .search-footer kbd {
-    font-family: var(--font-mono); font-size: 10px;
-    background: var(--btn-regular-bg); border: 1px solid var(--border);
-    border-radius: 3px; padding: 1px 5px; margin-right: 3px;
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 10.5px;
+    background: var(--card-bg);
+    color: var(--fg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small, 4px);
+    padding: 2px 5px;
+    margin-right: 4px;
   }
 </style>

@@ -41,133 +41,135 @@ const jsonLd = {
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <script is:inline>
-      let _mermaid = null;
+      (function () {
+        if (window.__mermaidInitRegistered) return;
+        window.__mermaidInitRegistered = true;
 
-      function isDark() {
-        return document.documentElement.classList.contains('dark');
-      }
+        let _mermaid = null;
 
-      function makePannable(wrapper) {
-        const svg = wrapper.querySelector('svg');
-        if (!svg) return;
-        svg.style.cursor = 'grab';
-        svg.style.userSelect = 'none';
-        svg.style.touchAction = 'none';
-
-        let ox = 0, oy = 0, dx = 0, dy = 0, scale = 1, dragging = false;
-
-        function applyTransform() {
-          svg.style.transform = `translate(${dx}px,${dy}px) scale(${scale})`;
-          svg.style.transformOrigin = '0 0';
+        function isDark() {
+          return document.documentElement.classList.contains('dark');
         }
 
-        svg.addEventListener('pointerdown', e => {
-          dragging = true;
-          ox = e.clientX - dx;
-          oy = e.clientY - dy;
-          svg.style.cursor = 'grabbing';
-          svg.setPointerCapture(e.pointerId);
-        });
-        svg.addEventListener('pointermove', e => {
-          if (!dragging) return;
-          dx = e.clientX - ox;
-          dy = e.clientY - oy;
-          applyTransform();
-        });
-        svg.addEventListener('pointerup', () => { dragging = false; svg.style.cursor = 'grab'; });
-        svg.addEventListener('pointercancel', () => { dragging = false; svg.style.cursor = 'grab'; });
+        function makePannable(wrapper) {
+          const svg = wrapper.querySelector('svg');
+          if (!svg) return;
+          svg.style.cursor = 'grab';
+          svg.style.userSelect = 'none';
+          svg.style.touchAction = 'none';
 
-        wrapper.addEventListener('wheel', e => {
-          e.preventDefault();
-          const rect = wrapper.getBoundingClientRect();
-          const mx = e.clientX - rect.left;
-          const my = e.clientY - rect.top;
-          const delta = e.deltaY > 0 ? 0.85 : 1.18;
-          const newScale = Math.min(Math.max(scale * delta, 0.2), 8);
-          dx = mx - (mx - dx) * (newScale / scale);
-          dy = my - (my - dy) * (newScale / scale);
-          scale = newScale;
-          applyTransform();
-        }, { passive: false });
+          let ox = 0, oy = 0, dx = 0, dy = 0, scale = 1, dragging = false;
 
-        // double-click to reset
-        svg.addEventListener('dblclick', () => {
-          dx = 0; dy = 0; scale = 1;
-          applyTransform();
-        });
-      }
+          function applyTransform() {
+            svg.style.transform = `translate(${dx}px,${dy}px) scale(${scale})`;
+            svg.style.transformOrigin = '0 0';
+          }
 
-      async function renderMermaid(theme) {
-        if (!_mermaid) return;
-        _mermaid.initialize({
-          startOnLoad: false,
-          theme,
-          securityLevel: 'loose',
-          flowchart: { useMaxWidth: false },
-          sequence:   { useMaxWidth: false },
-          gantt:      { useMaxWidth: false },
-        });
-        const wrappers = document.querySelectorAll('.mermaid-wrap');
-        for (const wrap of wrappers) {
-          const src = wrap.dataset.src;
-          const id = 'mermaid-' + Math.random().toString(36).slice(2);
-          try {
-            const { svg } = await _mermaid.render(id, src);
-            wrap.innerHTML = svg;
-            const svgEl = wrap.querySelector('svg');
-            if (svgEl) {
-              svgEl.style.overflow = 'visible';
-              // textLength forces a fixed width that truncates long labels
-              svgEl.querySelectorAll('text[textLength]').forEach(el => {
-                el.removeAttribute('textLength');
-                el.removeAttribute('lengthAdjust');
-              });
-              svgEl.querySelectorAll('[clip-path]').forEach(el => el.removeAttribute('clip-path'));
-              svgEl.querySelectorAll('clipPath').forEach(el => el.remove());
+          svg.addEventListener('pointerdown', e => {
+            dragging = true;
+            ox = e.clientX - dx;
+            oy = e.clientY - dy;
+            svg.style.cursor = 'grabbing';
+            svg.setPointerCapture(e.pointerId);
+          });
+          svg.addEventListener('pointermove', e => {
+            if (!dragging) return;
+            dx = e.clientX - ox;
+            dy = e.clientY - oy;
+            applyTransform();
+          });
+          svg.addEventListener('pointerup', () => { dragging = false; svg.style.cursor = 'grab'; });
+          svg.addEventListener('pointercancel', () => { dragging = false; svg.style.cursor = 'grab'; });
+
+          wrapper.addEventListener('wheel', e => {
+            e.preventDefault();
+            const rect = wrapper.getBoundingClientRect();
+            const mx = e.clientX - rect.left;
+            const my = e.clientY - rect.top;
+            const delta = e.deltaY > 0 ? 0.85 : 1.18;
+            const newScale = Math.min(Math.max(scale * delta, 0.2), 8);
+            dx = mx - (mx - dx) * (newScale / scale);
+            dy = my - (my - dy) * (newScale / scale);
+            scale = newScale;
+            applyTransform();
+          }, { passive: false });
+
+          // double-click to reset
+          svg.addEventListener('dblclick', () => {
+            dx = 0; dy = 0; scale = 1;
+            applyTransform();
+          });
+        }
+
+        async function renderMermaid(theme) {
+          if (!_mermaid) return;
+          _mermaid.initialize({
+            startOnLoad: false,
+            theme,
+            securityLevel: 'loose',
+            flowchart: { useMaxWidth: false },
+            sequence:   { useMaxWidth: false },
+            gantt:      { useMaxWidth: false },
+          });
+          const wrappers = document.querySelectorAll('.mermaid-wrap');
+          for (const wrap of wrappers) {
+            const src = wrap.dataset.src;
+            const id = 'mermaid-' + Math.random().toString(36).slice(2);
+            try {
+              const { svg } = await _mermaid.render(id, src);
+              wrap.innerHTML = svg;
+              const svgEl = wrap.querySelector('svg');
+              if (svgEl) {
+                svgEl.style.overflow = 'visible';
+                svgEl.querySelectorAll('text[textLength]').forEach(el => {
+                  el.removeAttribute('textLength');
+                  el.removeAttribute('lengthAdjust');
+                });
+                svgEl.querySelectorAll('[clip-path]').forEach(el => el.removeAttribute('clip-path'));
+                svgEl.querySelectorAll('clipPath').forEach(el => el.remove());
+              }
+              makePannable(wrap);
+            } catch (e) {
+              console.warn('Mermaid render failed', e);
             }
-            makePannable(wrap);
-          } catch(e) {
-            console.warn('Mermaid render failed', e);
           }
         }
-      }
 
-      async function initMermaid() {
-        const blocks = document.querySelectorAll('pre[data-language="mermaid"]');
-        if (!blocks.length) return;
+        async function initMermaid() {
+          const blocks = document.querySelectorAll('pre[data-language="mermaid"]');
+          if (!blocks.length) return;
 
-        if (!_mermaid) {
-          const mod = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
-          _mermaid = mod.default;
+          if (!_mermaid) {
+            const mod = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+            _mermaid = mod.default;
+          }
+
+          blocks.forEach(pre => {
+            const src = pre.querySelector('code')?.textContent?.trim() ?? '';
+            const wrap = document.createElement('div');
+            wrap.className = 'mermaid-wrap';
+            wrap.dataset.src = src;
+            pre.replaceWith(wrap);
+          });
+
+          await renderMermaid(isDark() ? 'dark' : 'default');
         }
 
-        // Replace pre blocks with pannable wrappers
-        blocks.forEach(pre => {
-          const src = pre.querySelector('code')?.textContent?.trim() ?? '';
-          const wrap = document.createElement('div');
-          wrap.className = 'mermaid-wrap';
-          wrap.dataset.src = src;
-          pre.replaceWith(wrap);
+        const _themeObs = new MutationObserver(() => {
+          const wrappers = document.querySelectorAll('.mermaid-wrap');
+          if (wrappers.length) renderMermaid(isDark() ? 'dark' : 'default');
         });
+        _themeObs.observe(document.documentElement, { attributeFilter: ['class'] });
 
-        await renderMermaid(isDark() ? 'dark' : 'default');
-      }
-
-      // Theme change observer — watches for dark class toggle on <html>
-      const _themeObs = new MutationObserver(() => {
-        const wrappers = document.querySelectorAll('.mermaid-wrap');
-        if (wrappers.length) renderMermaid(isDark() ? 'dark' : 'default');
-      });
-      _themeObs.observe(document.documentElement, { attributeFilter: ['class'] });
-
-      document.addEventListener('DOMContentLoaded', initMermaid);
-      document.addEventListener('astro:page-load', initMermaid);
+        document.addEventListener('DOMContentLoaded', initMermaid);
+        document.addEventListener('astro:page-load', initMermaid);
+      })();
     </script>
     <style is:inline>
       .mermaid-wrap {
         overflow: hidden;
         position: relative;
-        border-radius: 0.75rem;
+        border-radius: var(--radius-large, 8px);
         border: 1px solid var(--border);
         background: var(--btn-regular-bg);
         margin: 1.5rem 0;
@@ -194,13 +196,6 @@ const jsonLd = {
   </Fragment>
   <Banner client:load compact title={title} subtitle={description} />
   <div class="grid">
-    <aside class="sidebar">
-      <Profile />
-      <TOC headings={headings} />
-      {series && <SeriesNav seriesName={series} currentId={post.id} />}
-      <LastFm client:visible />
-      <Discord client:visible />
-    </aside>
     <main>
       <article class="post-body" style="animation: post-body-in 500ms cubic-bezier(0.16,1,0.3,1) both;">
 
@@ -210,38 +205,37 @@ const jsonLd = {
               <img src={image} alt={title} loading="eager" width="1200" height="630" style="aspect-ratio:1200/630;object-fit:cover;" />
             </div>
           : <div class="post-hero post-hero-gradient" style={gradient ? `background:${gradient}` : 'background:var(--primary-soft)'}>
-              <span class="post-glyph">{glyph || '✦'}</span>
-              <div class="post-hero-shimmer"></div>
+              <span class="post-glyph">{glyph || '///'}</span>
             </div>
         }
 
         <!-- Meta badges -->
         <div class="post-meta-bar">
           <span class="meta-pill">
-            <iconify-icon icon="material-symbols:calendar-today-outline" width="15"></iconify-icon>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><rect x="3" y="4" width="18" height="18"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
             <time datetime={published.toISOString()}>{formatDate(published)}</time>
           </span>
           {updated && (
             <span class="meta-pill meta-pill-muted">
-              <iconify-icon icon="material-symbols:update" width="15"></iconify-icon>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
               <time datetime={updated.toISOString()}>{formatDate(updated)}</time>
             </span>
           )}
           {category && (
             <a href={`/category/${slugify(category)}`} class="meta-pill meta-pill-cat">
-              <iconify-icon icon="material-symbols:bookmark-outline" width="15"></iconify-icon>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
               {category}
             </a>
           )}
           {unlockAt && new Date() < unlockAt && (
             <span class="meta-pill meta-pill-muted">
-              <iconify-icon icon="material-symbols:schedule-outline" width="15"></iconify-icon>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
               Unlocks {formatDateTime(unlockAt)}
             </span>
           )}
           {readTime && (
             <span class="meta-pill meta-pill-muted">
-              <iconify-icon icon="material-symbols:schedule-outline" width="15"></iconify-icon>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
               {readTime} read
             </span>
           )}
@@ -249,7 +243,9 @@ const jsonLd = {
 
         <!-- Title -->
         <h1 class="post-title">
-          {encrypted && <iconify-icon icon="material-symbols:lock-outline" width="28" class="post-lock-icon"></iconify-icon>}
+          {encrypted && (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" class="post-lock-icon" aria-hidden="true"><rect x="3" y="11" width="18" height="11"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          )}
           {title}
           {titleTinted && <span class="tinted"> {titleTinted}</span>}
         </h1>
@@ -283,8 +279,8 @@ const jsonLd = {
         <!-- Share / copy -->
         <div class="post-actions" id="post-actions">
           <button class="post-action-btn" id="copy-link-btn" aria-label="Copy link to post">
-            <iconify-icon icon="material-symbols:link" width="16"></iconify-icon>
-            Copy link
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>Copy link</span>
           </button>
           {AUTHOR.socials.twitter && (
             <a
@@ -293,24 +289,29 @@ const jsonLd = {
               class="post-action-btn post-action-twitter"
               aria-label="Share on Twitter"
             >
-              <iconify-icon icon="fa7-brands:x-twitter" width="14"></iconify-icon>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
               Share
             </a>
           )}
         </div>
         <script>
-          const btn = document.getElementById('copy-link-btn');
-          if (btn) {
+          function initCopyLinkButton() {
+            const btn = document.getElementById('copy-link-btn');
+            if (!btn || btn.dataset.bound) return;
+            btn.dataset.bound = '1';
+            const linkSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+            const checkSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
             btn.addEventListener('click', async () => {
               try {
                 await navigator.clipboard.writeText(window.location.href);
-                btn.innerHTML = '<iconify-icon icon="material-symbols:check" width="16"></iconify-icon> Copied!';
+                btn.innerHTML = `${checkSvg}<span>Copied</span>`;
                 setTimeout(() => {
-                  btn.innerHTML = '<iconify-icon icon="material-symbols:link" width="16"></iconify-icon> Copy link';
+                  btn.innerHTML = `${linkSvg}<span>Copy link</span>`;
                 }, 2000);
               } catch {}
             });
           }
+          document.addEventListener('astro:page-load', initCopyLinkButton);
         </script>
 
         <!-- Comments -->
@@ -328,21 +329,28 @@ const jsonLd = {
         <!-- Back -->
         <div class="post-footer">
           <a href="/" class="btn-back">
-            <iconify-icon icon="material-symbols:arrow-back" width="14"></iconify-icon>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
             Back to posts
           </a>
         </div>
       </article>
     </main>
+    <aside class="sidebar">
+      <Profile />
+      <TOC headings={headings} />
+      {series && <SeriesNav seriesName={series} currentId={post.id} />}
+      <LastFm client:visible />
+      <Discord client:visible />
+    </aside>
   </div>
 </Layout>
 
 <style>
   /* Hero */
   .post-hero {
-    width: 100%; border-radius: var(--radius-large);
+    width: 100%; border-radius: var(--radius-large, 8px);
     margin-bottom: 28px; overflow: hidden;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    border: 1px solid var(--border);
   }
   .post-hero-img { aspect-ratio: 16 / 6; }
   .post-hero-img img {
@@ -356,24 +364,10 @@ const jsonLd = {
   }
   .post-glyph {
     font-size: 96px; opacity: 0.6;
-    filter: drop-shadow(0 4px 24px rgba(0,0,0,0.2));
     position: relative; z-index: 1;
-    animation: glyph-float 6s ease-in-out infinite;
-  }
-  @keyframes glyph-float {
-    0%, 100% { transform: translateY(0) rotate(-2deg); }
-    50%       { transform: translateY(-8px) rotate(2deg); }
-  }
-  .post-hero-shimmer {
-    position: absolute; inset: 0;
-    background: linear-gradient(135deg,
-      rgba(255,255,255,0.12) 0%,
-      transparent 50%,
-      oklch(0.70 0.10 var(--hue) / 0.05) 100%);
-    pointer-events: none;
+    font-family: var(--font-mono);
   }
   @media (prefers-reduced-motion: reduce) {
-    .post-glyph { animation: none; }
     .post-hero-img:hover img { transform: none; }
   }
 
@@ -384,16 +378,19 @@ const jsonLd = {
   }
   .meta-pill {
     display: inline-flex; align-items: center; gap: 6px;
-    padding: 6px 14px; border-radius: 999px;
-    font-size: 13.5px; font-family: var(--font-mono);
+    padding: 5px 12px; border-radius: var(--radius-pill, 9999px);
+    font-size: 12px; font-family: var(--font-mono);
+    text-transform: uppercase; letter-spacing: 0.06em;
     background: var(--btn-regular-bg); color: var(--btn-content);
+    border: 1px solid var(--border);
     white-space: nowrap;
   }
-  .meta-pill iconify-icon { width: 14px; height: 14px; flex-shrink: 0; }
+  .meta-pill svg { width: 14px; height: 14px; flex-shrink: 0; }
   .meta-pill-muted { color: var(--fg-3); background: transparent; border: 1px solid var(--border); }
   .meta-pill-cat {
     background: var(--primary-soft); color: var(--primary);
     text-decoration: none; font-weight: 600;
+    border-color: var(--primary);
     transition: background 120ms;
   }
   .meta-pill-cat:hover { background: var(--btn-regular-bg-hover); }
@@ -402,38 +399,39 @@ const jsonLd = {
     color: var(--primary);
     vertical-align: middle;
     margin-right: 6px;
-    opacity: 0.8;
+    opacity: 0.9;
   }
 
   /* Title */
   .post-title {
     font-family: var(--font-display); font-weight: 700;
     font-size: clamp(30px, 4.5vw, 52px);
-    line-height: 1.1; color: var(--fg-1);
-    margin: 0 0 16px; letter-spacing: -0.025em;
+    line-height: 0.95; color: var(--fg-1);
+    margin: 0 0 16px; letter-spacing: -0.04em;
+    text-transform: uppercase;
+    overflow-wrap: break-word;
   }
   .post-title .tinted { color: var(--primary); }
 
   /* Tags */
   .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
   .tag-pill {
-    font-size: 12px; padding: 4px 12px; border-radius: 999px;
+    font-size: 11px; padding: 4px 10px; border-radius: var(--radius-pill, 9999px);
     background: var(--primary-soft); color: var(--primary);
-    font-family: var(--font-display); text-decoration: none;
-    border: 1px solid transparent;
-    transition: background 200ms, transform 200ms cubic-bezier(0.34,1.56,0.64,1), border-color 200ms;
+    font-family: var(--font-mono); text-decoration: none;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    border: 1px solid var(--border);
+    transition: background 150ms, border-color 150ms;
   }
   .tag-pill:hover {
     background: var(--btn-regular-bg-hover);
-    border-color: oklch(0.70 0.14 var(--hue) / 0.3);
-    transform: translateY(-2px);
+    border-color: var(--primary);
   }
 
   /* Divider */
   .post-divider {
-    height: 1px; margin: 28px 0; border-radius: 1px;
-    background: linear-gradient(to right, var(--primary), var(--primary-soft), transparent);
-    opacity: 0.5;
+    height: 1px; margin: 28px 0; border-radius: var(--radius-small, 4px);
+    background: var(--border);
   }
 
   /* Content prose overrides */
@@ -441,9 +439,22 @@ const jsonLd = {
   .post-content :global(h3) { scroll-margin-top: 110px; }
   .post-content :global(p) { font-size: 16.5px; line-height: 1.9; }
   .post-content :global(img) {
-    border-radius: var(--radius-large);
-    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    border-radius: var(--radius-medium, 6px);
+    border: 1px solid var(--border);
     max-width: 100%;
+  }
+  .post-content :global(pre) {
+    position: relative;
+  }
+  .post-content :global(pre:hover .copy-code-btn),
+  .post-content :global(pre .copy-code-btn:focus-visible) {
+    opacity: 1;
+  }
+  .post-content :global(.copy-code-btn) {
+    border-radius: var(--radius-small, 4px);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
   }
   .post-content :global(ul), .post-content :global(ol) {
     padding-left: 1.5em; line-height: 1.85;
@@ -453,7 +464,7 @@ const jsonLd = {
   .post-content :global(hr) {
     border: none;
     height: 1px;
-    background: linear-gradient(to right, transparent, var(--border), transparent);
+    background: var(--border);
     margin: 32px 0;
   }
 
@@ -465,27 +476,26 @@ const jsonLd = {
   }
   .post-action-btn {
     display: inline-flex; align-items: center; gap: 8px;
-    padding: 9px 18px; border-radius: 999px;
-    font-size: 13px; font-family: var(--font-display); font-weight: 600;
+    padding: 8px 16px; border-radius: var(--radius-medium, 6px);
+    font-size: 12px; font-family: var(--font-mono); font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em;
     background: var(--btn-regular-bg); color: var(--btn-content);
     border: 1px solid var(--border); cursor: pointer;
     text-decoration: none;
-    transition: background 200ms, transform 200ms cubic-bezier(0.34,1.56,0.64,1), box-shadow 200ms;
+    transition: background 150ms, border-color 150ms, color 150ms;
   }
   .post-action-btn:hover {
     background: var(--btn-regular-bg-hover);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    border-color: var(--primary);
   }
   .post-action-twitter {
     background: var(--primary-soft); color: var(--primary);
-    border-color: oklch(0.70 0.14 var(--hue) / 0.2);
+    border-color: var(--primary);
   }
   .post-action-twitter:hover {
     background: var(--primary);
-    color: white;
-    border-color: transparent;
-    box-shadow: 0 4px 16px oklch(0.70 0.14 var(--hue) / 0.35);
+    color: #fff;
+    border-color: var(--primary);
   }
 
   /* Article entrance */
@@ -495,14 +505,15 @@ const jsonLd = {
   }
   @media (prefers-reduced-motion: reduce) {
     article.post-body { animation: none; }
-    .tag-pill:hover { transform: none; }
   }
 
   /* Footer */
   .post-footer { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); }
   .btn-back {
     display: inline-flex; align-items: center; gap: 6px;
-    font-size: 13px; color: var(--fg-2); text-decoration: none; transition: color 0.2s;
+    font-size: 12px; font-family: var(--font-mono);
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--fg-2); text-decoration: none; transition: color 0.2s;
   }
   .btn-back:hover { color: var(--primary); }
 
@@ -515,50 +526,39 @@ const jsonLd = {
   function initCopyCodeButtons() {
     const pres = document.querySelectorAll('.post-content pre');
     pres.forEach((pre) => {
-      // Idempotency check — skip if already wrapped
-      if (pre.parentElement && pre.parentElement.classList.contains('code-block-wrap')) return;
+      if (pre.querySelector('.copy-code-btn')) return;
 
-      // Wrap the pre in a relative container
-      const wrap = document.createElement('div');
-      wrap.className = 'code-block-wrap';
-      pre.parentNode.insertBefore(wrap, pre);
-      wrap.appendChild(pre);
-
-      // Build button
       const btn = document.createElement('button');
+      btn.type = 'button';
       btn.className = 'copy-code-btn';
       btn.setAttribute('aria-label', 'Copy code');
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>Copy`;
-      wrap.appendChild(btn);
+      btn.textContent = '[ COPY ]';
+      pre.appendChild(btn);
 
       btn.addEventListener('click', async () => {
-        const text = pre.textContent ?? '';
+        const codeEl = pre.querySelector('code');
+        const text = codeEl
+          ? (codeEl.textContent ?? '')
+          : Array.from(pre.childNodes)
+              .filter((n) => n !== btn)
+              .map((n) => n.textContent ?? '')
+              .join('');
+        let copied = false;
         try {
           await navigator.clipboard.writeText(text);
+          copied = true;
         } catch {
-          // Fallback for browsers without clipboard API
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0';
-          document.body.appendChild(ta);
-          ta.focus();
-          ta.select();
-          try { document.execCommand('copy'); } catch {}
-          document.body.removeChild(ta);
+          copied = false;
         }
-        btn.textContent = '✓ Copied!';
+        btn.textContent = copied ? '[ COPIED ]' : '[ ERR ]';
         btn.classList.add('copied');
         setTimeout(() => {
-          btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>Copy`;
+          btn.textContent = '[ COPY ]';
           btn.classList.remove('copied');
         }, 2000);
       });
     });
   }
 
-  // Initial load
-  initCopyCodeButtons();
-
-  // View Transitions compatibility
   document.addEventListener('astro:page-load', initCopyCodeButtons);
 </script>

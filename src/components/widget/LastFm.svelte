@@ -71,44 +71,57 @@
 </script>
 
 <div class="card">
-  <div class="widget-title" style="display:flex;align-items:center;justify-content:space-between">
-    <span>
-      <iconify-icon icon="fa7-brands:lastfm" width="11"></iconify-icon>
-      Last.fm — @{LASTFM.user}
+  <div class="widget-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+    <span style="display:inline-flex;align-items:center;gap:6px;min-width:0">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <span>Last.fm — @{LASTFM.user}</span>
     </span>
-    <span style="font-size:9px;color:var(--fg-3);font-family:var(--font-mono)">
-      {state === 'loading' ? 'live…' : state === 'offline' ? 'offline' : 'live'}
+    <span class="lfm-badge">
+      {state === 'loading' ? 'syncing' : state === 'offline' ? 'cached' : 'live'}
     </span>
   </div>
   <div class="lfm-list">
-    {#each tracks as t, i}
-      <a
-        class="lfm-row {t.nowPlaying ? 'playing' : ''}"
-        style="animation:lfm-in 160ms {i*28}ms cubic-bezier(.4,0,.2,1) both"
-        href={t.url ?? undefined}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <div class="lfm-cover" style={t.cover ? `background-image:url(${t.cover})` : ''}>
-          {#if t.nowPlaying}
-            <span class="lfm-bars" aria-label="Now playing"><i></i><i></i><i></i></span>
-          {/if}
-        </div>
-        <div style="min-width:0;flex:1">
-          <div class="lfm-title">{t.title}</div>
-          <div class="lfm-meta">{t.artist} <span style="color:var(--meta-divider)">·</span> {t.when}</div>
-        </div>
-      </a>
-    {/each}
     {#if state === 'loading'}
       {#each Array(5) as _}
         <div class="lfm-row" aria-hidden="true">
-          <div class="lfm-cover sk" style="width:36px;height:36px;border-radius:0.5rem"></div>
+          <div class="lfm-icon-slot sk" style="border-radius:var(--radius-small, 4px)"></div>
           <div style="flex:1;display:flex;flex-direction:column;gap:4px">
             <div class="sk-line" style="width:80%"></div>
             <div class="sk-line" style="width:50%;height:9px"></div>
           </div>
         </div>
+      {/each}
+    {:else if tracks.length === 0}
+      <div class="lfm-empty">No recent tracks</div>
+    {:else}
+      {#each tracks as t, i}
+        <a
+          class="lfm-row {t.nowPlaying ? 'playing' : ''}"
+          style="animation:lfm-in 160ms {i*28}ms cubic-bezier(.4,0,.2,1) both"
+          href={t.url ?? undefined}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {#if t.cover}
+            <div class="lfm-cover" style="background-image:url({t.cover});background-size:cover;background-position:center">
+              {#if t.nowPlaying}
+                <span class="lfm-bars" aria-label="Now playing"><i></i><i></i><i></i></span>
+              {/if}
+            </div>
+          {:else}
+            <div class="lfm-icon-slot" class:is-playing={t.nowPlaying} aria-hidden={!t.nowPlaying}>
+              {#if t.nowPlaying}
+                <span class="lfm-bars" aria-label="Now playing"><i></i><i></i><i></i></span>
+              {:else}
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              {/if}
+            </div>
+          {/if}
+          <div style="min-width:0;flex:1">
+            <div class="lfm-title">{t.title}</div>
+            <div class="lfm-meta">{t.artist} <span style="color:var(--meta-divider)">·</span> {t.when}</div>
+          </div>
+        </a>
       {/each}
     {/if}
   </div>
@@ -120,12 +133,49 @@
     to   { opacity: 1; transform: none; }
   }
 
+  .lfm-badge {
+    font-size: 10px;
+    line-height: 1;
+    color: var(--fg-muted);
+    font-family: var(--font-mono);
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small, 4px);
+    padding: 3px 6px;
+    flex-shrink: 0;
+    letter-spacing: 0.04em;
+    text-transform: lowercase;
+  }
+
+  .lfm-icon-slot {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fg-muted);
+  }
+  .lfm-icon-slot.is-playing {
+    color: var(--primary);
+  }
+
   a.lfm-row {
     color: inherit;
     text-decoration: none;
+    padding: 4px 6px;
+    margin: -4px -6px;
+    border-radius: var(--radius-small, 4px);
+    transition: background 120ms ease;
   }
   a.lfm-row:hover {
-    background: var(--hover-bg, oklch(from var(--card-bg) l c h / 0.6));
-    border-radius: 0.5rem;
+    background: var(--surface-elevated);
+  }
+  .lfm-empty {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--fg-muted);
+    padding: 12px 0;
+    letter-spacing: 0.04em;
   }
 </style>

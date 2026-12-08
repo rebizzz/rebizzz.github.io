@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   import { onMount } from 'svelte';
 
   let visible = $state(false);
@@ -8,6 +8,7 @@
       visible = window.scrollY > 300;
     };
 
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
 
     return () => {
@@ -16,18 +17,23 @@
   });
 
   function scrollToTop() {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
   }
 </script>
 
 {#if visible}
   <button
+    type="button"
     class="back-to-top"
     onclick={scrollToTop}
     aria-label="Back to top"
     title="Back to top"
   >
-    <iconify-icon icon="material-symbols:keyboard-arrow-up" width="24" height="24"></iconify-icon>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 19V5M5 12l7-7 7 7" />
+    </svg>
+    <span>Top</span>
   </button>
 {/if}
 
@@ -36,39 +42,40 @@
     position: fixed;
     bottom: 1.5rem;
     right: 1.5rem;
-    width: 44px;
-    height: 44px;
-    border-radius: 999px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: var(--radius-small, 4px);
     background: var(--card-bg);
-    color: var(--primary);
+    color: var(--fg);
     border: 1px solid var(--border);
-    box-shadow: var(--shadow-md, 0 4px 12px rgba(0,0,0,0.1));
     cursor: pointer;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 6px;
+    font-family: var(--font-sans, 'Plus Jakarta Sans', system-ui, sans-serif);
+    font-size: 13px;
+    font-weight: 500;
     z-index: 200;
-    opacity: 1;
-    transform: translateY(0);
-    transition: opacity 200ms ease, transform 200ms ease, box-shadow 120ms ease;
+    transition: border-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 220ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .back-to-top:hover {
-    box-shadow: var(--shadow-md, 0 4px 12px rgba(0,0,0,0.1)), 0 6px 20px rgba(0,0,0,0.12);
-    transform: translateY(-2px);
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--surface-elevated);
   }
 
-  .back-to-top:active {
-    transform: translateY(0);
+  .back-to-top:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .back-to-top {
       transition: none;
-    }
-
-    .back-to-top:hover {
-      transform: none;
     }
   }
 </style>

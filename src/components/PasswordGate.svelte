@@ -1,5 +1,6 @@
 <script>
   import { onMount } from 'svelte';
+  import CryptoJS from 'crypto-js';
 
   export let encryptedContent = '';
   export let hint = '';
@@ -18,23 +19,12 @@
     if (saved) attemptUnlock(saved, true);
   });
 
-  async function loadCrypto() {
-    if (typeof window.CryptoJS !== 'undefined') return;
-    await new Promise((res, rej) => {
-      const s = document.createElement('script');
-      s.src = '/assets/crypto-js.min.js';
-      s.onload = res; s.onerror = rej;
-      document.head.appendChild(s);
-    });
-  }
-
   async function attemptUnlock(pwd, silent = false) {
     if (!pwd) { if (!silent) triggerShake('Enter a password.'); return; }
     phase = 'loading'; error = '';
     try {
-      await loadCrypto();
-      const bytes = window.CryptoJS.AES.decrypt(encryptedContent, pwd);
-      const plain = bytes.toString(window.CryptoJS.enc.Utf8);
+      const bytes = CryptoJS.AES.decrypt(encryptedContent, pwd);
+      const plain = bytes.toString(CryptoJS.enc.Utf8);
       if (!plain || !plain.startsWith('MIZUKI-VERIFY:')) {
         sessionStorage.removeItem('post-pw-' + window.location.pathname);
         if (!silent) triggerShake('Wrong password — try again.');
@@ -69,6 +59,20 @@
     setTimeout(() => { phase = 'idle'; }, 520);
   }
 
+  function handleInput() {
+    error = '';
+    if (!password || phase === 'loading' || phase === 'success') return;
+    try {
+      const bytes = CryptoJS.AES.decrypt(encryptedContent, password);
+      const plain = bytes.toString(CryptoJS.enc.Utf8);
+      if (plain && plain.startsWith('MIZUKI-VERIFY:')) {
+        attemptUnlock(password, true);
+      }
+    } catch {
+      // Ignore partial/invalid UTF-8 while typing
+    }
+  }
+
   function submit(e) { e.preventDefault(); attemptUnlock(password); }
   function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 </script>
@@ -76,19 +80,15 @@
 <!-- Gate -->
 <div id="pw-gate" bind:this={gateEl} class="gate-scene">
 
-  <!-- decorative bg blobs -->
-  <div class="gate-blob b1" aria-hidden="true"></div>
-  <div class="gate-blob b2" aria-hidden="true"></div>
-
   <div class="gate-card" class:phase-loading={phase === 'loading'} class:phase-success={phase === 'success'}>
 
     <!-- lock icon ring -->
     <div class="gate-lock-ring" class:unlocking={phase === 'success'}>
       <div class="gate-lock-icon">
         {#if phase === 'success'}
-          <iconify-icon icon="material-symbols:lock-open-outline" width="36"></iconify-icon>
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><rect x="3" y="11" width="18" height="11"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
         {:else}
-          <iconify-icon icon="material-symbols:lock-outline" width="36"></iconify-icon>
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><rect x="3" y="11" width="18" height="11"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         {/if}
       </div>
     </div>
@@ -100,7 +100,7 @@
 
     {#if hint}
       <div class="gate-hint">
-        <iconify-icon icon="material-symbols:lightbulb-outline" width="12"></iconify-icon>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
         Hint: {hint}
       </div>
     {/if}
@@ -110,8 +110,9 @@
         <input
           bind:this={inputEl}
           bind:value={password}
+          on:input={handleInput}
           type={showPw ? 'text' : 'password'}
-          placeholder="Enter password…"
+          placeholder="Type password to unlock..."
           class="gate-input"
           disabled={phase === 'loading' || phase === 'success'}
           autocomplete="off"
@@ -124,31 +125,30 @@
           tabindex="-1"
           on:click={() => showPw = !showPw}
         >
-          <iconify-icon icon={showPw ? 'material-symbols:visibility-off-outline' : 'material-symbols:visibility-outline'} width="16"></iconify-icon>
+          {#if showPw}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          {:else}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          {/if}
         </button>
       </div>
 
-      <button
-        class="gate-btn"
-        type="submit"
-        disabled={phase === 'loading' || phase === 'success'}
-      >
-        {#if phase === 'loading'}
-          <span class="gate-spinner"></span>
-          Unlocking…
-        {:else if phase === 'success'}
-          <iconify-icon icon="material-symbols:check" width="16"></iconify-icon>
-          Unlocked
-        {:else}
-          <iconify-icon icon="material-symbols:lock-open-outline" width="15"></iconify-icon>
-          Unlock
-        {/if}
-      </button>
+      {#if phase === 'loading' || phase === 'success'}
+        <div class="gate-status" aria-live="polite">
+          {#if phase === 'loading'}
+            <span class="gate-spinner"></span>
+            <span>Unlocking...</span>
+          {:else}
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Unlocked</span>
+          {/if}
+        </div>
+      {/if}
     </form>
 
     {#if error && phase !== 'loading' && phase !== 'success'}
       <p class="gate-error">
-        <iconify-icon icon="material-symbols:error-outline" width="13"></iconify-icon>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
         {error}
       </p>
     {/if}
@@ -166,34 +166,8 @@
     display: flex;
     justify-content: center;
     align-items: flex-start;
-    padding: 56px 16px 72px;
+    padding: 48px 16px 64px;
     overflow: hidden;
-  }
-
-  /* ── Decorative blobs ───────────────────────────────── */
-  .gate-blob {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(60px);
-    pointer-events: none;
-    opacity: 0.35;
-    animation: blob-drift 8s ease-in-out infinite alternate;
-  }
-  .b1 {
-    width: 320px; height: 320px;
-    background: radial-gradient(circle, oklch(0.88 0.10 var(--hue)), transparent 70%);
-    top: -80px; left: -60px;
-    animation-delay: 0s;
-  }
-  .b2 {
-    width: 260px; height: 260px;
-    background: radial-gradient(circle, oklch(0.88 0.08 calc(var(--hue) + 60)), transparent 70%);
-    bottom: -60px; right: -40px;
-    animation-delay: -3s;
-  }
-  @keyframes blob-drift {
-    from { transform: translate(0, 0) scale(1); }
-    to   { transform: translate(20px, 15px) scale(1.08); }
   }
 
   /* ── Card ───────────────────────────────────────────── */
@@ -205,54 +179,40 @@
     gap: 14px;
     width: 100%;
     max-width: 400px;
-    padding: 40px 32px 32px;
+    padding: 36px 28px 28px;
     background: var(--card-bg);
     border: 1px solid var(--border);
-    border-radius: var(--radius-large);
+    border-radius: var(--radius-large, 8px);
     text-align: center;
-    box-shadow:
-      0 2px 0 oklch(0.88 0.06 var(--hue) / 0.5),
-      0 8px 32px rgba(0,0,0,0.08),
-      0 2px 8px rgba(0,0,0,0.04);
-    animation: gate-in 500ms cubic-bezier(.34,1.56,.64,1) both;
-    transition: transform 400ms cubic-bezier(.4,0,.2,1), opacity 400ms, box-shadow 200ms;
+    animation: gate-in 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1), opacity 300ms;
   }
   .gate-card.phase-success {
-    transform: scale(0.93);
+    transform: scale(0.96);
     opacity: 0;
     pointer-events: none;
   }
 
   @keyframes gate-in {
-    from { opacity: 0; transform: translateY(24px) scale(0.95); }
+    from { opacity: 0; transform: translateY(16px); }
     to   { opacity: 1; transform: none; }
   }
 
   /* ── Lock ring ──────────────────────────────────────── */
   .gate-lock-ring {
-    width: 80px; height: 80px;
+    width: 68px; height: 68px;
     border-radius: 50%;
     background: var(--primary-soft);
-    border: 2px solid oklch(0.85 0.08 var(--hue));
+    border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
     display: flex; align-items: center; justify-content: center;
     color: var(--primary);
     position: relative;
-    transition: background 300ms, border-color 300ms, transform 300ms;
-    animation: ring-pulse 3s ease-in-out infinite;
+    transition: background 220ms, border-color 220ms;
   }
   .gate-lock-ring.unlocking {
-    background: oklch(0.88 0.14 145 / 0.25);
-    border-color: oklch(0.62 0.18 145);
-    color: oklch(0.50 0.18 145);
-    animation: ring-pop 400ms cubic-bezier(.34,1.56,.64,1) both;
-  }
-  @keyframes ring-pulse {
-    0%,100% { box-shadow: 0 0 0 0 oklch(0.70 0.14 var(--hue) / 0.3); }
-    50%      { box-shadow: 0 0 0 10px oklch(0.70 0.14 var(--hue) / 0); }
-  }
-  @keyframes ring-pop {
-    from { transform: scale(0.8); }
-    to   { transform: scale(1); }
+    background: var(--btn-regular-bg);
+    border-color: var(--primary);
+    color: var(--primary);
   }
 
   .gate-lock-icon { display: flex; align-items: center; justify-content: center; }
@@ -260,17 +220,18 @@
   /* ── Text ───────────────────────────────────────────── */
   .gate-text { display: flex; flex-direction: column; gap: 6px; }
   .gate-title {
-    font-family: var(--font-display); font-weight: 700;
-    font-size: 22px; color: var(--fg-1); margin: 0; line-height: 1.2;
+    font-family: var(--font-display); font-weight: 500;
+    font-size: 22px; color: var(--fg-1); margin: 0; line-height: 1.15;
+    letter-spacing: -0.02em;
   }
-  .gate-desc { font-size: 14px; color: var(--fg-2); line-height: 1.55; margin: 0; }
+  .gate-desc { font-size: 13.5px; color: var(--fg-muted); line-height: 1.55; margin: 0; }
 
   /* ── Hint ───────────────────────────────────────────── */
   .gate-hint {
     display: inline-flex; align-items: center; gap: 5px;
-    font-size: 12px; color: var(--fg-3);
+    font-size: 11.5px; font-family: var(--font-mono); color: var(--fg-3);
     background: var(--btn-regular-bg);
-    padding: 5px 12px; border-radius: 999px;
+    padding: 5px 12px; border-radius: var(--radius-pill, 9999px);
     border: 1px solid var(--border);
   }
 
@@ -294,19 +255,18 @@
   .gate-input-wrap {
     position: relative;
     display: flex; align-items: center;
-    border: 1.5px solid var(--border);
-    border-radius: 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-medium, 6px);
     background: var(--page-bg);
-    transition: border-color 150ms, box-shadow 150ms;
+    transition: border-color 180ms;
     overflow: hidden;
   }
   .gate-input-wrap:focus-within {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px oklch(0.70 0.14 var(--hue) / 0.15);
+    outline: 1px solid var(--primary);
   }
   .gate-input-wrap.has-error {
-    border-color: oklch(0.62 0.22 25);
-    box-shadow: 0 0 0 3px oklch(0.62 0.22 25 / 0.12);
+    border-color: var(--primary);
   }
   .gate-input {
     flex: 1;
@@ -314,8 +274,8 @@
     border: 0; outline: 0;
     background: transparent;
     color: var(--fg-1);
-    font-family: var(--font-display);
-    font-size: 15px;
+    font-family: var(--font-mono);
+    font-size: 14px;
     letter-spacing: 0.04em;
   }
   .gate-input::placeholder { color: var(--fg-4); letter-spacing: 0; }
@@ -331,25 +291,19 @@
   }
   .pw-toggle:hover { color: var(--primary); }
 
-  /* submit button */
-  .gate-btn {
-    display: flex; align-items: center; justify-content: center; gap: 7px;
-    width: 100%; padding: 11px 16px;
-    border: 0; border-radius: 0.7rem;
-    background: var(--primary); color: white;
-    font-family: var(--font-display); font-size: 15px; font-weight: 600;
-    cursor: pointer;
-    transition: opacity 150ms, transform 100ms, background 200ms;
+  /* auto-unlock status */
+  .gate-status {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 6px 12px;
+    color: var(--primary);
+    font-family: var(--font-sans); font-size: 13px; font-weight: 500;
   }
-  .gate-btn:hover:not(:disabled) { opacity: 0.88; transform: translateY(-1px); }
-  .gate-btn:active:not(:disabled) { transform: scale(0.98); }
-  .gate-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-  /* loading spinner inside button */
+  /* loading spinner */
   .gate-spinner {
-    width: 14px; height: 14px;
-    border: 2px solid rgba(255,255,255,0.35);
-    border-top-color: white;
+    width: 12px; height: 12px;
+    border: 2px solid var(--primary-soft);
+    border-top-color: var(--primary);
     border-radius: 50%;
     animation: spin 0.7s linear infinite;
     flex-shrink: 0;
@@ -359,7 +313,7 @@
   /* ── Error line ─────────────────────────────────────── */
   .gate-error {
     display: inline-flex; align-items: center; gap: 5px;
-    font-size: 12.5px; color: oklch(0.52 0.22 25);
+    font-size: 12px; font-family: var(--font-mono); color: var(--primary);
     margin: 0;
     animation: err-in 200ms ease both;
   }
@@ -370,10 +324,10 @@
 
   /* ── Content reveal animation ───────────────────────── */
   :global(.pw-content-in) {
-    animation: content-reveal 500ms cubic-bezier(.4,0,.2,1) both;
+    animation: content-reveal 400ms ease both;
   }
   @keyframes content-reveal {
-    from { opacity: 0; transform: translateY(16px); }
+    from { opacity: 0; transform: translateY(12px); }
     to   { opacity: 1; transform: none; }
   }
 </style>

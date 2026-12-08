@@ -3,24 +3,15 @@ import '../styles/tokens.css';
 import '../styles/layout.css';
 import '../styles/components.css';
 import '../styles/widgets.css';
-import '../styles/nx7.css';
 import '../styles/animations.css';
 import '../styles/mobile.css';
 import { ClientRouter } from 'astro:transitions';
 import Navbar from '../components/Navbar.svelte';
 import Footer from '../components/Footer.astro';
-import Sakura from '../components/Sakura.astro';
 import PageProgress from '../components/PageProgress.svelte';
-import MusicPlayer from '../components/MusicPlayer.svelte';
-import CyberBot from '../components/CyberBot.svelte';
 import SearchModal from '../components/SearchModal.svelte';
-import PagePeel from '../components/PagePeel.svelte';
-import Terminal from '../components/Terminal.svelte';
-import CursorLock from '../components/CursorLock.svelte';
-import AtmosphereLoop from '../components/AtmosphereLoop.svelte';
-import TypingSFX from '../components/TypingSFX.svelte';
 import BackToTop from '../components/BackToTop.svelte';
-import { SITE, THEME, AUTHOR } from '../config';
+import { SITE, AUTHOR } from '../config';
 import { getSortedPosts } from '../utils/content-utils';
 
 interface Props {
@@ -49,18 +40,25 @@ const searchPosts = allPosts
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{pageTitle}</title>
   <meta name="description" content={description} />
-  <link rel="preload" href="/fonts/ZenMaruGothic-Medium.ttf" as="font" crossorigin="anonymous" />
   <link rel="canonical" href={canonicalURL} />
   <link rel="icon" href="/assets/favicon.ico" />
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon.ico" />
-  <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+  <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
   <link rel="alternate" type="application/rss+xml" title={`${SITE.title} RSS Feed`} href="/rss.xml" />
+
+  <!-- Fonts: Newsreader, Plus Jakarta Sans, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+  />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
@@ -95,82 +93,34 @@ const searchPosts = allPosts
     },
   })} />
 
-  <link rel="preconnect" href="https://code.iconify.design" />
   <link rel="preconnect" href="https://api.lanyard.rest" />
   <link rel="preconnect" href="https://cdn.discordapp.com" crossorigin />
   <link rel="preconnect" href="https://ws.audioscrobbler.com" />
   <link rel="dns-prefetch" href="https://lastfm.freetls.fastly.net" />
   <slot name="head" />
   <ClientRouter />
-  <script defer src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
-  <script define:vars={{ defaultHue: THEME.defaultHue }}>
-    function applyTheme(el) {
-      const d = (localStorage.getItem('dark') ?? 'true') === 'true';
-      const h = parseInt(localStorage.getItem('hue') ?? defaultHue, 10) || defaultHue;
-      el.classList.toggle('dark', d);
-      el.style.setProperty('--hue', String(h));
+  <script is:inline>
+    function enforceDark(el) {
+      el.classList.add('dark');
     }
-    applyTheme(document.documentElement);
-    // Pre-apply to the incoming document before the DOM swap so the new page
-    // never renders with default (white) CSS variables — catches fast navigation
-    // where the View Transition is cancelled and falls back to a raw swap.
-    document.addEventListener('astro:before-swap', (e) => applyTheme(e.newDocument.documentElement));
-    document.addEventListener('astro:after-swap', () => applyTheme(document.documentElement));
+    enforceDark(document.documentElement);
+    document.addEventListener('astro:before-swap', (e) => enforceDark(e.newDocument.documentElement));
+    document.addEventListener('astro:after-swap', () => enforceDark(document.documentElement));
   </script>
 </head>
 <body>
-  <!-- Grain texture overlay — atmospheric depth -->
   <div class="page-grain" aria-hidden="true"></div>
   <div class="shell">
     <PageProgress client:load transition:persist />
-    <Sakura />
     <Navbar client:load />
     <SearchModal client:load posts={searchPosts} />
     <div class="page-wrap">
       <slot />
     </div>
     <Footer />
-    <MusicPlayer client:load />
-    <CyberBot client:only="svelte" />
-    <PagePeel client:only="svelte" />
-    <Terminal client:idle />
-    <CursorLock client:idle />
-    <AtmosphereLoop client:idle />
-    <TypingSFX client:idle />
     <BackToTop client:idle />
   </div>
   <script>
-    // Konami code → matrix chaos
-    {
-      const SEQ = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
-      let idx = 0;
-      document.addEventListener('keydown', (e) => {
-        if (e.key === SEQ[idx]) {
-          idx++;
-          if (idx === SEQ.length) {
-            idx = 0;
-            window.__nx7_triggerPeel?.();
-            // Flood with sakura sparks for extra chaos
-            for (let i = 0; i < 12; i++) {
-              setTimeout(() => {
-                const el = document.createElement('div');
-                el.textContent = ['❀','✦','★','♡','◈'][Math.floor(Math.random()*5)];
-                const hue = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hue')) || 30;
-                el.style.cssText = `position:fixed;left:${Math.random()*100}vw;top:-40px;font-size:${18+Math.random()*20}px;color:oklch(0.80 0.20 ${hue});pointer-events:none;z-index:9995;transition:transform ${2+Math.random()*2}s linear,opacity 0.5s;opacity:1;`;
-                document.body.appendChild(el);
-                requestAnimationFrame(() => { el.style.transform = `translateY(${window.innerHeight+60}px) rotate(${(Math.random()-.5)*360}deg)`; });
-                setTimeout(() => { el.style.opacity='0'; setTimeout(()=>el.remove(),520); }, 2200);
-              }, i * 120);
-            }
-          }
-        } else {
-          idx = e.key === SEQ[0] ? 1 : 0;
-        }
-      });
-    }
-  </script>
-  <script>
-    // Scroll-reveal IntersectionObserver — powers .reveal and .reveal-left classes
     function initScrollReveal() {
       const io = new IntersectionObserver(
         (entries) => {
@@ -188,28 +138,43 @@ const searchPosts = allPosts
       });
     }
     initScrollReveal();
-    document.addEventListener('astro:page-load', initScrollReveal);
+    if (!(window as any).__scrollRevealBound) {
+      (window as any).__scrollRevealBound = true;
+      document.addEventListener('astro:page-load', initScrollReveal);
+    }
   </script>
   <script>
-    // Keyboard shortcuts
-    document.addEventListener('keydown', (e) => {
-      const tag = (e.target as HTMLElement).tagName;
-      const isEditable = tag === 'INPUT' || tag === 'TEXTAREA' || (e.target as HTMLElement).hasAttribute('contenteditable');
+    if (!(window as any).__kbShortcutsBound) {
+      (window as any).__kbShortcutsBound = true;
+      document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          window.dispatchEvent(new CustomEvent('open-search'));
+          return;
+        }
 
-      if (e.key === 'Escape') {
-        window.dispatchEvent(new CustomEvent('close-search'));
-        return;
-      }
+        const target = e.target as HTMLElement | null;
+        const tag = target?.tagName ?? '';
+        const isEditable =
+          tag === 'INPUT' ||
+          tag === 'TEXTAREA' ||
+          Boolean(target?.hasAttribute('contenteditable'));
 
-      if (isEditable) return;
+        if (e.key === 'Escape') {
+          window.dispatchEvent(new CustomEvent('close-search'));
+          return;
+        }
 
-      if (e.key === '/') {
-        e.preventDefault();
-        window.dispatchEvent(new CustomEvent('open-search'));
-      } else if (e.key === 't' || e.key === 'T') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    });
+        if (isEditable) return;
+
+        if (e.key === '/') {
+          e.preventDefault();
+          window.dispatchEvent(new CustomEvent('open-search'));
+        } else if (e.key === 't' || e.key === 'T') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+    }
   </script>
 </body>
 </html>

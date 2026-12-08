@@ -74,7 +74,12 @@
   }
 </script>
 
-{#if mounted}
+{#if !mounted}
+<div class="card cal-wrap cal-loading" aria-hidden="true">
+  <div class="cal-sk-head"></div>
+  <div class="cal-sk-grid"></div>
+</div>
+{:else}
 <div class="card cal-wrap">
   <!-- Header with month nav -->
   <div class="cal-nav">
@@ -168,8 +173,12 @@
     font-size: 10px; color: var(--fg-4);
     font-family: var(--font-mono); line-height: 1;
   }
+  .cal-loading { min-height: 210px; display: flex; flex-direction: column; gap: 10px; }
+  .cal-sk-head { height: 26px; background: var(--btn-regular-bg); }
+  .cal-sk-grid { flex: 1; background: var(--btn-regular-bg); opacity: 0.6; }
+
   .cal-arrow {
-    width: 26px; height: 26px; border-radius: 50%;
+    width: 26px; height: 26px; border-radius: var(--radius-medium, 6px);
     border: 1px solid var(--border);
     background: var(--btn-regular-bg); color: var(--fg-2);
     font-size: 15px; line-height: 1; cursor: pointer;
@@ -177,11 +186,12 @@
     transition: background 120ms, color 120ms;
     flex-shrink: 0;
   }
-  .cal-arrow:hover { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+  .cal-arrow:hover { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
   .cal-today-btn {
     font-size: 10px; font-family: var(--font-mono);
+    text-transform: uppercase; letter-spacing: 0.06em;
     color: var(--primary); background: var(--primary-soft);
-    border: none; border-radius: 999px;
+    border: 1px solid var(--primary); border-radius: var(--radius-small, 4px);
     padding: 2px 8px; cursor: pointer;
     transition: background 120ms;
     line-height: 1.4;
@@ -191,7 +201,7 @@
   /* ── Grid ── */
   .cal-d {
     aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
-    border-radius: 0.4rem; position: relative;
+    border-radius: var(--radius-small, 4px); position: relative;
     cursor: default; transition: background 120ms, color 120ms;
     font-size: 12px;
   }
@@ -201,7 +211,6 @@
   .cal-d.has:hover { background: var(--primary-soft); color: var(--primary); }
   .cal-d.today {
     background: var(--primary); color: white; font-weight: 700;
-    animation: todayPulse 2.4s ease-out infinite;
   }
   .cal-d.today.has:hover { background: var(--primary-hover); color: white; }
 
@@ -216,9 +225,8 @@
   .cal-tooltip {
     position: absolute; bottom: calc(100% + 6px); left: 50%;
     transform: translateX(-50%);
-    background: var(--card-bg); border: 1px solid var(--border);
-    border-radius: 0.6rem; padding: 7px 10px;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    background: var(--card-bg); border: 1px solid var(--primary);
+    border-radius: var(--radius-medium, 6px); padding: 7px 10px;
     z-index: 30; min-width: 150px; max-width: 210px;
     display: flex; flex-direction: column; gap: 3px;
     pointer-events: none;
@@ -248,15 +256,10 @@
   }
   .cal-popup-link {
     font-size: 13px; color: var(--fg-1); text-decoration: none;
-    padding: 5px 8px; border-radius: 0.4rem;
+    padding: 5px 8px; border-radius: var(--radius-medium, 6px);
     transition: background 100ms, color 100ms;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
     overflow: hidden; line-height: 1.4;
   }
   .cal-popup-link:hover { background: var(--primary-soft); color: var(--primary); }
-
-  @keyframes todayPulse {
-    0%, 100% { box-shadow: 0 0 0 0 oklch(0.70 0.14 30 / 0.5); }
-    60%       { box-shadow: 0 0 0 4px oklch(0.70 0.14 30 / 0); }
-  }
 </style>

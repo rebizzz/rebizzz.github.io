@@ -34,32 +34,58 @@ const getPageUrl = (p: number) => p === 1 ? '/' : `/${p}/`;
 
 {page.lastPage > 1 && (
   <nav class="pagination" aria-label="Post pages">
-    <a
-      href={page.currentPage > 1 ? getPageUrl(page.currentPage - 1) : '#'}
-      class:list={['pg-btn', { 'pg-btn-disabled': page.currentPage <= 1 }]}
-      aria-disabled={page.currentPage <= 1}
-      aria-label="Previous page"
-    >
-      <iconify-icon icon="material-symbols:chevron-left-rounded" width="22"></iconify-icon>
-    </a>
+    {page.currentPage > 1 ? (
+      <a
+        href={getPageUrl(page.currentPage - 1)}
+        class="pg-btn"
+        aria-label="Previous page"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      </a>
+    ) : (
+      <span class="pg-btn pg-btn-disabled" aria-disabled="true" aria-label="Previous page">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      </span>
+    )}
 
     <div class="pg-nums">
       {pages.map(p => p === HIDDEN
-        ? <span class="pg-ellipsis"><iconify-icon icon="material-symbols:more-horiz" width="18"></iconify-icon></span>
+        ? (
+          <span class="pg-ellipsis" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <circle cx="5" cy="12" r="1.75" />
+              <circle cx="12" cy="12" r="1.75" />
+              <circle cx="19" cy="12" r="1.75" />
+            </svg>
+          </span>
+        )
         : p === page.currentPage
-          ? <span class="pg-num pg-num-active" aria-current="page">{p}</span>
-          : <a href={getPageUrl(p)} class="pg-num" aria-label={`Page ${p}`}>{p}</a>
+          ? <span class="pg-num pg-num-active" aria-current="page">{String(p).padStart(2, '0')}</span>
+          : <a href={getPageUrl(p)} class="pg-num" aria-label={`Page ${p}`}>{String(p).padStart(2, '0')}</a>
       )}
     </div>
 
-    <a
-      href={page.currentPage < page.lastPage ? getPageUrl(page.currentPage + 1) : '#'}
-      class:list={['pg-btn', { 'pg-btn-disabled': page.currentPage >= page.lastPage }]}
-      aria-disabled={page.currentPage >= page.lastPage}
-      aria-label="Next page"
-    >
-      <iconify-icon icon="material-symbols:chevron-right-rounded" width="22"></iconify-icon>
-    </a>
+    {page.currentPage < page.lastPage ? (
+      <a
+        href={getPageUrl(page.currentPage + 1)}
+        class="pg-btn"
+        aria-label="Next page"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18l6-6-6-6" />
+        </svg>
+      </a>
+    ) : (
+      <span class="pg-btn pg-btn-disabled" aria-disabled="true" aria-label="Next page">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18l6-6-6-6" />
+        </svg>
+      </span>
+    )}
   </nav>
 )}
 
@@ -68,30 +94,43 @@ const getPageUrl = (p: number) => p === 1 ? '/' : `/${p}/`;
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-wrap: wrap;
     gap: 8px;
-    padding: 24px 0 8px;
+    padding: 28px 0 8px;
   }
 
   .pg-btn {
-    width: 40px; height: 40px;
-    display: flex; align-items: center; justify-content: center;
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     background: var(--card-bg);
     border: 1px solid var(--border);
-    border-radius: var(--radius-large);
-    color: var(--primary);
+    border-radius: var(--radius-small, 4px);
+    color: var(--fg);
     text-decoration: none;
-    transition: border-color 150ms, background 150ms, transform 120ms;
+    transition: border-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 220ms cubic-bezier(0.16, 1, 0.3, 1);
     flex-shrink: 0;
   }
+
   .pg-btn:hover:not(.pg-btn-disabled) {
     border-color: var(--primary);
-    background: var(--primary-soft);
-    transform: translateY(-1px);
+    color: var(--primary);
+    background: var(--surface-elevated);
   }
+
+  .pg-btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
   .pg-btn-disabled {
-    color: var(--fg-4);
-    pointer-events: none;
+    color: var(--fg-muted);
     opacity: 0.4;
+    cursor: not-allowed;
   }
 
   .pg-nums {
@@ -99,38 +138,53 @@ const getPageUrl = (p: number) => p === 1 ? '/' : `/${p}/`;
     align-items: center;
     background: var(--card-bg);
     border: 1px solid var(--border);
-    border-radius: var(--radius-large);
-    overflow: hidden;
+    border-radius: var(--radius-medium, 8px);
     gap: 2px;
-    padding: 4px;
+    padding: 2px;
   }
 
   .pg-num {
-    width: 36px; height: 36px;
-    display: flex; align-items: center; justify-content: center;
-    border-radius: calc(var(--radius-large) - 4px);
-    font-family: var(--font-mono);
-    font-size: 13px; font-weight: 700;
-    color: var(--fg-1);
+    min-width: 34px;
+    height: 34px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-small, 4px);
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--fg-muted);
     text-decoration: none;
-    transition: background 150ms, color 150ms, transform 120ms;
+    transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 220ms cubic-bezier(0.16, 1, 0.3, 1);
     flex-shrink: 0;
   }
+
   .pg-num:hover:not(.pg-num-active) {
-    background: var(--primary-soft);
-    color: var(--primary);
-    transform: translateY(-1px);
+    background: var(--surface-elevated);
+    color: var(--fg);
   }
+
+  .pg-num:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+  }
+
   .pg-num-active {
-    background: var(--primary);
-    color: white;
+    background: var(--primary-soft, rgba(230, 25, 25, 0.14));
+    color: var(--primary);
+    font-weight: 600;
     pointer-events: none;
   }
 
   .pg-ellipsis {
-    width: 36px; height: 36px;
-    display: flex; align-items: center; justify-content: center;
-    color: var(--fg-3);
+    width: 32px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fg-muted);
     flex-shrink: 0;
   }
 </style>

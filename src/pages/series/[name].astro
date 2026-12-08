@@ -20,10 +20,6 @@ const posts = await getPostsBySeries(seriesName);
 <Layout pathname={`/series/${Astro.params.name}`} title={`${seriesName} · Series`}>
   <Banner client:load compact title={seriesName} subtitle={`Series · ${posts.length} parts`} />
   <div class="grid">
-    <aside class="sidebar">
-      <Profile />
-      <SeriesList />
-    </aside>
     <main>
       <div class="series-track">
         {posts.map((post, i) => (
@@ -38,5 +34,9 @@ const posts = await getPostsBySeries(seriesName);
         ))}
       </div>
     </main>
+    <aside class="sidebar">
+      <Profile />
+      <SeriesList />
+    </aside>
   </div>
 </Layout>

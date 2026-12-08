@@ -2,35 +2,30 @@
   "name": "mizuki-astro",
   "type": "module",
   "version": "0.0.1",
-  "packageManager": "pnpm@9.12.3",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
+    "dev": "bunx --bun astro dev",
+    "build": "bunx --bun astro build",
+    "preview": "bunx --bun astro preview",
     "lint": "eslint src",
     "format": "prettier --write src",
-    "typecheck": "astro check"
+    "typecheck": "bunx --bun astro check",
+    "test": "vitest run"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.9",
     "@astrojs/sitemap": "^3.0.0",
     "@astrojs/svelte": "^7.0.0",
     "astro": "^5.0.0",
-    "astro-compress": "^2.0.0",
     "crypto-js": "^4.2.0",
-    "remark-mermaidjs": "^7.0.0",
-    "sharp": "^0.34.0",
     "svelte": "^5.0.0"
   },
   "devDependencies": {
     "@typescript-eslint/parser": "^8.0.0",
     "eslint": "^9.0.0",
     "eslint-plugin-svelte": "^2.0.0",
-    "javascript-obfuscator": "^5.4.2",
     "prettier": "^3.0.0",
     "prettier-plugin-astro": "^0.14.0",
     "prettier-plugin-svelte": "^3.0.0",
-    "vite-plugin-javascript-obfuscator": "^3.1.0",
     "vitest": "^2.0.0"
   }
 }

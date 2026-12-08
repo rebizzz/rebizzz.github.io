@@ -97,14 +97,14 @@
 <div class="sf-full">
   {#if state === 'unconfigured'}
     <div class="sf-placeholder">
-      <iconify-icon icon="material-symbols:movie-outline" width="32"></iconify-icon>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><rect x="2" y="4" width="20" height="16"/><path d="M7 4v16M17 4v16M2 12h20"/></svg>
       <p>Add your Simkl <code>user</code> and <code>clientId</code> to <code>src/config.ts</code>.</p>
     </div>
 
   {:else if state === 'loading'}
     <div class="sf-full-header">
       <div class="sf-sk sf-sk-brand"></div>
-      <div class="sf-sk" style="width:90px;height:28px;border-radius:999px"></div>
+      <div class="sf-sk" style="width:90px;height:28px;border-radius:var(--radius-small, 4px)"></div>
     </div>
     <div class="sf-hero-row">
       {#each [0,1,2,3] as _}<div class="sf-sk sf-sk-hero"></div>{/each}
@@ -116,7 +116,7 @@
 
   {:else if state === 'error'}
     <div class="sf-placeholder">
-      <iconify-icon icon="material-symbols:signal-disconnected" width="32"></iconify-icon>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
       <span>Could not load Simkl stats</span>
     </div>
 
@@ -125,7 +125,7 @@
     <!-- Header -->
     <div class="sf-full-header">
       <div class="sf-brand">
-        <iconify-icon icon="material-symbols:play-circle-outline" width="24" class="sf-icon"></iconify-icon>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" class="sf-icon" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg>
         <div>
           <span class="sf-brand-title">Simkl</span>
           <span class="sf-brand-user">simkl.com/{user}</span>
@@ -173,7 +173,7 @@
       <!-- Movies -->
       <div class="sf-col">
         <div class="sf-col-head">
-          <span class="sf-col-icon"><iconify-icon icon="material-symbols:movie-outline" width="15"></iconify-icon></span>
+          <span class="sf-col-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><rect x="2" y="4" width="20" height="16"/><path d="M7 4v16M17 4v16M2 12h20"/></svg></span>
           <span class="sf-col-title">Movies</span>
           <span class="sf-col-sub">{mvHours}h watched</span>
         </div>
@@ -197,7 +197,7 @@
         <!-- Last week movies -->
         {#if lwMovieMins > 0}
           <div class="sf-lw-badge">
-            <iconify-icon icon="material-symbols:schedule-outline" width="12"></iconify-icon>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
             {Math.round(lwMovieMins / 60 * 10) / 10}h in movies this week
           </div>
         {/if}
@@ -206,7 +206,7 @@
       <!-- TV Shows -->
       <div class="sf-col">
         <div class="sf-col-head">
-          <span class="sf-col-icon"><iconify-icon icon="material-symbols:tv-outline" width="15"></iconify-icon></span>
+          <span class="sf-col-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><rect x="2" y="7" width="20" height="14"/><polyline points="17 2 12 7 7 2"/></svg></span>
           <span class="sf-col-title">TV Series</span>
           <span class="sf-col-sub">{tvHours}h · {tvEps} eps</span>
         </div>
@@ -237,7 +237,7 @@
 
         {#if lwTvMins > 0}
           <div class="sf-lw-badge">
-            <iconify-icon icon="material-symbols:schedule-outline" width="12"></iconify-icon>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
             {Math.round(lwTvMins / 60 * 10) / 10}h in TV this week
           </div>
         {/if}
@@ -247,7 +247,7 @@
 
     <!-- Note: anime tracked on /anime via AniList -->
     <div class="sf-anime-note">
-      <iconify-icon icon="material-symbols:info-outline" width="13"></iconify-icon>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
       Anime stats live on the <a href="/anime">Anime</a> page — tracked via AniList.
     </div>
 
@@ -262,14 +262,14 @@
 
   {#if state === 'unconfigured'}
     <div class="sf-placeholder">
-      <iconify-icon icon="material-symbols:movie-outline" width="22"></iconify-icon>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><rect x="2" y="4" width="20" height="16"/><path d="M7 4v16M17 4v16M2 12h20"/></svg>
       <p>Configure Simkl in <code>config.ts</code>.</p>
     </div>
 
   {:else if state === 'loading'}
     <div class="sf-header-row">
       <div class="sf-sk sf-sk-icon"></div>
-      <div class="sf-sk" style="height:13px;width:90px;border-radius:4px"></div>
+      <div class="sf-sk" style="height:13px;width:90px;border-radius:var(--radius-small, 4px)"></div>
     </div>
     <div class="sf-pills-row">
       {#each [0,1,2] as _}<div class="sf-sk sf-sk-pill"></div>{/each}
@@ -278,14 +278,14 @@
 
   {:else if state === 'error'}
     <div class="sf-placeholder">
-      <iconify-icon icon="material-symbols:signal-disconnected" width="22"></iconify-icon>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
       <span>Could not load</span>
     </div>
 
   {:else}
     <!-- Compact header -->
     <div class="sf-header-row">
-      <iconify-icon icon="material-symbols:play-circle-outline" width="15" class="sf-icon"></iconify-icon>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" class="sf-icon" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg>
       <span class="widget-title" style="margin:0">Simkl</span>
       {#if lwMins > 0}
         <span class="sf-live-dot" style="margin-left:auto"></span>
@@ -324,30 +324,30 @@
 
 <style>
 /* ── Shared ──────────────────────────────────────────── */
-.sf-sk { background:linear-gradient(90deg,var(--btn-regular-bg) 0%,var(--btn-regular-bg-hover) 50%,var(--btn-regular-bg) 100%); background-size:200% 100%; animation:sf-skim 1s ease-in-out infinite; border-radius:0.5rem; }
-@keyframes sf-skim { 0%{background-position:-100% 0} 100%{background-position:100% 0} }
-.sf-sk-bar { height:10px; border-radius:999px; width:var(--w,80%); margin-bottom:8px; }
+.sf-sk { background:var(--btn-regular-bg); animation:sf-skim 1.2s ease-in-out infinite; border-radius:var(--radius-small, 4px); }
+@keyframes sf-skim { 0%,100%{opacity:0.45} 50%{opacity:0.9} }
+.sf-sk-bar { height:10px; border-radius:var(--radius-small, 4px); width:var(--w,80%); margin-bottom:8px; }
 .sf-icon { color:var(--primary); flex-shrink:0; }
 .sf-placeholder { display:flex; flex-direction:column; align-items:center; gap:8px; padding:32px 24px; text-align:center; color:var(--fg-3); font-size:13px; }
-.sf-placeholder code { font-size:11px; background:var(--btn-regular-bg); padding:2px 5px; border-radius:4px; color:var(--primary); }
+.sf-placeholder code { font-size:11px; background:var(--btn-regular-bg); padding:2px 5px; border-radius:var(--radius-small, 4px); color:var(--primary); }
 .sf-bar-row { display:flex; align-items:center; gap:8px; }
-.sf-bar-track { flex:1; height:6px; background:var(--btn-regular-bg); border-radius:999px; overflow:hidden; }
-.sf-bar-fill { height:100%; border-radius:999px; transition:width 700ms cubic-bezier(0.4,0,0.2,1); }
+.sf-bar-track { flex:1; height:6px; background:var(--btn-regular-bg); border-radius:var(--radius-small, 4px); overflow:hidden; }
+.sf-bar-fill { height:100%; border-radius:var(--radius-small, 4px); transition:width 700ms cubic-bezier(0.4,0,0.2,1); }
 .sf-bar-count { font-family:var(--font-mono); font-size:11px; font-weight:700; color:var(--fg-3); width:28px; text-align:right; flex-shrink:0; }
 .sf-bars { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
 .sf-bar-label { width:72px; flex-shrink:0; font-size:12.5px; font-weight:600; color:var(--fg-2); font-family:var(--font-display); }
 
 .sf-live-dot { width:6px; height:6px; border-radius:50%; background:oklch(0.62 0.18 145); display:inline-block; flex-shrink:0; animation:sf-pulse 2s ease-out infinite; }
-@keyframes sf-pulse { 0%{box-shadow:0 0 0 0 oklch(0.62 0.18 145/0.5)} 70%{box-shadow:0 0 0 5px oklch(0.62 0.18 145/0)} 100%{box-shadow:0 0 0 0 oklch(0.62 0.18 145/0)} }
+@keyframes sf-pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
 
-.sf-week-badge { display:inline-flex; align-items:center; gap:6px; font-size:11px; font-family:var(--font-mono); color:oklch(0.55 0.14 145); background:oklch(0.92 0.04 145); padding:4px 11px; border-radius:999px; }
+.sf-week-badge { display:inline-flex; align-items:center; gap:6px; font-size:11px; font-family:var(--font-mono); color:oklch(0.55 0.14 145); background:oklch(0.92 0.04 145); padding:4px 10px; border-radius:var(--radius-pill, 9999px); border:1px solid var(--border); }
 .dark .sf-week-badge { color:oklch(0.78 0.14 145); background:oklch(0.28 0.05 145); }
 
 /* ══ FULL DASHBOARD ════════════════════════════════════ */
 .sf-full {
   background: var(--card-bg);
   border: 1px solid var(--border);
-  border-radius: var(--radius-large);
+  border-radius: var(--radius-large, 8px);
   padding: 28px 32px;
   margin-bottom: 24px;
 }
@@ -361,17 +361,17 @@
 .sf-brand-title { display:block; font-family:var(--font-display); font-weight:800; font-size:22px; color:var(--fg-1); line-height:1.1; }
 .sf-brand-user { display:block; font-family:var(--font-mono); font-size:11px; color:var(--fg-4); }
 .sf-header-right { display:flex; align-items:center; gap:10px; }
-.sf-profile-btn { font-size:12px; font-family:var(--font-mono); color:var(--primary); text-decoration:none; padding:6px 14px; border:1px solid var(--primary); border-radius:999px; transition:background 120ms, color 120ms; }
+.sf-profile-btn { font-size:12px; font-family:var(--font-mono); color:var(--primary); text-decoration:none; padding:6px 14px; border:1px solid var(--primary); border-radius:var(--radius-medium, 6px); transition:background 120ms, color 120ms; }
 .sf-profile-btn:hover { background:var(--primary); color:white; }
 
 /* Full skeleton */
-.sf-sk-brand { height:44px; width:200px; border-radius:0.5rem; }
-.sf-sk-hero { flex:1; height:96px; border-radius:var(--radius-medium); }
+.sf-sk-brand { height:44px; width:200px; border-radius:var(--radius-medium, 6px); }
+.sf-sk-hero { flex:1; height:96px; border-radius:var(--radius-medium, 6px); }
 
 /* Hero row */
 .sf-hero-row {
   display:flex; align-items:center;
-  background:var(--btn-regular-bg); border-radius:var(--radius-large);
+  background:var(--btn-regular-bg); border:1px solid var(--border); border-radius:var(--radius-medium, 6px);
   overflow:hidden; margin-bottom:32px;
 }
 .sf-hero-stat { flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; padding:24px 16px; }
@@ -397,7 +397,7 @@
 .sf-watching-now {
   display:inline-flex; align-items:center; gap:6px;
   font-size:12px; font-family:var(--font-mono); color:oklch(0.58 0.14 200);
-  background:oklch(0.92 0.03 200); padding:4px 11px; border-radius:999px;
+  background:oklch(0.92 0.03 200); padding:4px 10px; border-radius:var(--radius-pill, 9999px);
   margin-top:4px;
 }
 .dark .sf-watching-now { color:oklch(0.78 0.14 200); background:oklch(0.28 0.04 200); }
@@ -429,10 +429,10 @@
 /* ══ COMPACT SIDEBAR ════════════════════════════════════ */
 .sf-compact { display:flex; flex-direction:column; gap:0; }
 .sf-header-row { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
-.sf-sk-icon { width:20px; height:20px; border-radius:5px; flex-shrink:0; }
+.sf-sk-icon { width:20px; height:20px; border-radius:var(--radius-small, 4px); flex-shrink:0; }
 .sf-pills-row { display:flex; gap:7px; margin-bottom:14px; }
-.sf-pill { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:10px 6px; background:var(--btn-regular-bg); border:1px solid var(--border); border-radius:var(--radius-medium); }
-.sf-sk-pill { flex:1; height:58px; border-radius:var(--radius-medium); }
+.sf-pill { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:10px 6px; background:var(--btn-regular-bg); border:1px solid var(--border); border-radius:var(--radius-medium, 6px); }
+.sf-sk-pill { flex:1; height:58px; border-radius:var(--radius-medium, 6px); }
 .sf-pill-val { font-family:var(--font-mono); font-weight:800; font-size:15px; color:var(--primary); line-height:1; }
 .sf-pill-lbl { font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--fg-4); }
 .sf-see-more { font-size:11px; font-family:var(--font-mono); color:var(--primary); text-decoration:none; margin-top:12px; display:block; text-align:right; }

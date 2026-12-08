@@ -118,7 +118,7 @@
 <div class="als-full">
   <div class="als-full-header">
     <div class="als-full-brand">
-      <iconify-icon icon="simple-icons:anilist" width="22" class="als-anilist-icon"></iconify-icon>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" class="als-anilist-icon" aria-hidden="true"><path d="M6.361 2.943 0 21.056h4.942l1.077-3.133H11.4l1.052 3.133H22.9c.71 0 1.1-.392 1.1-1.101V17.53c0-.71-.39-1.101-1.1-1.101h-6.483V4.045c0-.71-.392-1.102-1.101-1.102h-2.422c-.71 0-1.101.392-1.101 1.102v1.064l-.758-2.166zm2.324 5.948 1.688 5.018H7.144z"/></svg>
       <div>
         <span class="als-full-title">AniList Stats</span>
         <span class="als-full-user">@{user}</span>
@@ -139,7 +139,7 @@
           {#each [0,1,2,3,4,5,6,7] as _}<div class="sk sk-line" style="margin-bottom:10px"></div>{/each}
         </div>
         <div class="als-col-scores">
-          <div class="sk" style="width:80px;height:14px;border-radius:4px;margin-bottom:12px"></div>
+          <div class="sk" style="width:80px;height:14px;border-radius:var(--radius-small, 4px);margin-bottom:12px"></div>
           <div class="sk als-score-chart-sk"></div>
         </div>
       </div>
@@ -147,8 +147,13 @@
 
   {:else if state === 'error'}
     <div class="als-full-error">
-      <iconify-icon icon="material-symbols:signal-disconnected" width="32"></iconify-icon>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
       <span>Could not load AniList stats</span>
+    </div>
+
+  {:else if totalTitles === 0}
+    <div class="als-full-error">
+      <span>No AniList entries recorded</span>
     </div>
 
   {:else}
@@ -231,8 +236,8 @@
 ══════════════════════════════════════════════════════ -->
 {:else}
 <div class="card">
-  <div class="widget-title">
-    <iconify-icon icon="simple-icons:anilist" width="11"></iconify-icon>
+  <div class="widget-title" style="display:flex;align-items:center;gap:6px">
+    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.361 2.943 0 21.056h4.942l1.077-3.133H11.4l1.052 3.133H22.9c.71 0 1.1-.392 1.1-1.101V17.53c0-.71-.39-1.101-1.1-1.101h-6.483V4.045c0-.71-.392-1.102-1.101-1.102h-2.422c-.71 0-1.101.392-1.101 1.102v1.064l-.758-2.166zm2.324 5.948 1.688 5.018H7.144z"/></svg>
     AniList Stats
     <span class="als-user">@{user}</span>
   </div>
@@ -243,14 +248,19 @@
         {#each [0, 1, 2] as _}<div class="sk als-pill-sk"></div>{/each}
       </div>
       {#each [0, 1, 2, 3, 4, 5] as _, i}
-        <div class="sk-line" style="width:{85 - i * 8}%;margin-bottom:8px"></div>
+        <div class="sk sk-line" style="width:{85 - i * 8}%;margin-bottom:8px"></div>
       {/each}
     </div>
 
   {:else if state === 'error'}
     <div class="als-empty">
-      <iconify-icon icon="material-symbols:signal-disconnected" width="24"></iconify-icon>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
       <span>Could not load stats</span>
+    </div>
+
+  {:else if totalTitles === 0}
+    <div class="als-empty">
+      <span>No AniList entries</span>
     </div>
 
   {:else}
@@ -303,9 +313,9 @@
 
 <style>
 /* ── Shared skeleton tokens ──────────────────────────── */
-.sk { background: linear-gradient(90deg,var(--btn-regular-bg) 0%,var(--btn-regular-bg-hover) 50%,var(--btn-regular-bg) 100%); background-size:200% 100%; animation:skim 1s ease-in-out infinite; border-radius:0.5rem; }
-.sk-line { height:12px; border-radius:0.4rem; }
-@keyframes skim { 0%{background-position:-100% 0} 100%{background-position:100% 0} }
+.sk { background: var(--btn-regular-bg); animation: skim 1.2s ease-in-out infinite; border-radius: var(--radius-small, 4px); }
+.sk-line { height:12px; border-radius:var(--radius-small, 4px); }
+@keyframes skim { 0%,100%{opacity:0.45} 50%{opacity:0.9} }
 
 /* ════════════════════════════════════════
    FULL-WIDTH DASHBOARD
@@ -313,7 +323,7 @@
 .als-full {
   background: var(--card-bg);
   border: 1px solid var(--border);
-  border-radius: var(--radius-large);
+  border-radius: var(--radius-large, 8px);
   padding: 28px 32px;
   margin-bottom: 24px;
 }
@@ -354,7 +364,7 @@
   text-decoration: none;
   padding: 6px 14px;
   border: 1px solid var(--primary);
-  border-radius: 999px;
+  border-radius: var(--radius-medium, 6px);
   transition: background 120ms, color 120ms;
 }
 .als-profile-link:hover { background: var(--primary); color: white; }
@@ -366,13 +376,14 @@
   gap: 0;
   margin-bottom: 32px;
   background: var(--btn-regular-bg);
-  border-radius: var(--radius-large);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-medium, 6px);
   overflow: hidden;
 }
 .als-hero-sk {
   flex: 1;
   height: 100px;
-  border-radius: 0;
+  border-radius: var(--radius-medium, 6px);
 }
 .als-hero-stat {
   flex: 1;
@@ -454,13 +465,13 @@
   flex: 1;
   height: 7px;
   background: var(--btn-regular-bg);
-  border-radius: 999px;
+  border-radius: var(--radius-small, 4px);
   overflow: hidden;
 }
 .als-genre-bar-full {
   height: 100%;
-  background: linear-gradient(90deg, var(--primary), oklch(0.78 0.12 calc(var(--hue) + 30)));
-  border-radius: 999px;
+  background: var(--primary);
+  border-radius: var(--radius-small, 4px);
   transition: width 700ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 .als-genre-nums {
@@ -496,7 +507,7 @@
 .als-score-chart-sk {
   width: 100%;
   height: 140px;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-medium, 6px);
 }
 .als-score-col-full {
   flex: 1;
@@ -515,7 +526,7 @@
 .als-score-bar-full {
   width: 100%;
   background: var(--primary);
-  border-radius: 3px 3px 0 0;
+  border-radius: var(--radius-small, 4px);
   min-height: 3px;
   transition: height 700ms cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -537,7 +548,7 @@
 
 /* Full skeleton */
 .als-full-skeleton { }
-.als-hero-sk { height: 96px; border-radius: 0; }
+.als-hero-sk { height: 96px; border-radius: var(--radius-medium, 6px); }
 .als-body-row .sk-line { margin-bottom: 10px; }
 
 /* Full error */
@@ -558,20 +569,20 @@
 .als-skeleton { padding-top:4px; }
 .als-empty { display:flex; flex-direction:column; align-items:center; gap:8px; padding:24px 0; color:var(--fg-4); font-size:13px; }
 .als-pills-row { display:flex; gap:8px; margin-bottom:16px; }
-.als-pill { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:10px 8px; background:var(--btn-regular-bg); border:1px solid var(--border); border-radius:0.75rem; }
-.als-pill-sk { flex:1; height:54px; border-radius:0.75rem; }
+.als-pill { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:10px 8px; background:var(--btn-regular-bg); border:1px solid var(--border); border-radius:var(--radius-medium, 6px); }
+.als-pill-sk { flex:1; height:54px; border-radius:var(--radius-medium, 6px); }
 .als-pill-val { font-family:var(--font-mono); font-weight:800; font-size:16px; color:var(--primary); line-height:1; }
 .als-pill-lbl { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--fg-4); }
 .als-section-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--fg-4); margin-bottom:8px; margin-top:4px; }
 .als-genres { display:flex; flex-direction:column; gap:6px; margin-bottom:16px; }
 .als-genre-row { display:flex; align-items:center; gap:8px; font-size:12px; }
 .als-genre-name { width:76px; flex-shrink:0; font-family:var(--font-display); font-weight:600; color:var(--fg-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.als-genre-track { flex:1; height:5px; background:var(--btn-regular-bg); border-radius:999px; overflow:hidden; }
-.als-genre-bar { height:100%; background:var(--primary); border-radius:999px; transition:width 600ms cubic-bezier(0.4,0,0.2,1); }
+.als-genre-track { flex:1; height:5px; background:var(--btn-regular-bg); border-radius:var(--radius-small, 4px); overflow:hidden; }
+.als-genre-bar { height:100%; background:var(--primary); border-radius:var(--radius-small, 4px); transition:width 600ms cubic-bezier(0.4,0,0.2,1); }
 .als-genre-pct { font-family:var(--font-mono); font-size:10px; color:var(--fg-4); width:30px; text-align:right; flex-shrink:0; }
 .als-score-chart { display:flex; align-items:flex-end; gap:4px; height:60px; padding-bottom:16px; position:relative; }
 .als-score-col { flex:1; display:flex; flex-direction:column; align-items:center; height:100%; position:relative; }
 .als-score-bar-wrap { flex:1; width:100%; display:flex; align-items:flex-end; }
-.als-score-bar { width:100%; background:var(--primary); border-radius:2px 2px 0 0; min-height:2px; transition:height 600ms cubic-bezier(0.4,0,0.2,1); }
+.als-score-bar { width:100%; background:var(--primary); border-radius:var(--radius-small, 4px); min-height:2px; transition:height 600ms cubic-bezier(0.4,0,0.2,1); }
 .als-score-lbl { position:absolute; bottom:-16px; font-family:var(--font-mono); font-size:9px; color:var(--fg-4); text-align:center; }
 </style>

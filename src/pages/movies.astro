@@ -17,17 +17,15 @@ const watchlistEntries = await fetchWatchlistFromSimkl(
 
 <Layout pathname="/movies" title="Movies & Shows">
   <Banner client:load compact title="Movies & Shows" subtitle="Films & series I've been watching" />
-  <div class="grid three-col">
-    <aside class="sidebar">
-      <Profile />
-      <SimklStats client:visible user={SIMKL.user} clientId={SIMKL.clientId} />
-    </aside>
+  <div class="grid">
     <main>
       <div class="card movies-wrap">
         <Watchlist entries={watchlistEntries} client:load />
       </div>
     </main>
-    <aside class="sidebar-right">
+    <aside class="sidebar">
+      <Profile />
+      <SimklStats client:visible user={SIMKL.user} clientId={SIMKL.clientId} />
       <LastFm client:load />
     </aside>
   </div>
